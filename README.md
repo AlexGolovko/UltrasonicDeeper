@@ -17,8 +17,8 @@ A small floating depth finder for fishing. An ESP32 inside a sealed, wirelessly 
 | Enclosure (FreeCAD, Ø70 mm, Qi) | ✅ Printed | Newest STLs + G-code for Ender-3 V2 |
 | Own PCB `hardcore-sonar` 0.2 → 0.4 | 🟡 Designed | 0.4 adds on-board GPS; firmware not ported to it |
 | PGA460 + 58 kHz transducer | 🟡 Prototype | UART talks to ESP32-C3; no depth reading in water yet |
-| On-float GPS (`gps.py`) | 🟡 Local only | NMEA parser, not committed |
-| Cloud trips (TripService + web) | 🟡 Local only | Runs on localhost, never deployed |
+| On-float GPS (`gps.py`) | 🟡 Started | NMEA parser in `firmware/micropython/`, not wired into the firmware |
+| Cloud trips (`cloud/`) | 🟡 Not deployed | Backend + web app in the repo, run on localhost only |
 | Fusion 360 body "Deeper" | ✅ Saved | Spherical float, Apr 2024; exported to `hardware/enclosure/fusion/` |
 
 ---
@@ -107,7 +107,7 @@ air   = (331.5 + 0.6·T) × echo_time / 2   # air test mode
 - The app ignores a new point if depth is within ±0.1 m and position within ±0.00001° of an existing one.
 
 **PGA460 path (2023 – 2024).** TI PGA460-Q1 ultrasonic signal processor driving a Murata MA58MF14-7N 58 kHz transducer through a transformer. Its narrower beam and real echo processing promise better depth and possibly bottom profiling. Talks UART at 115200 baud with 2 stop bits. Code:
-- MicroPython experiments: `~/Documents/pga460` (register read, EEPROM bulk write, distance read).
+- MicroPython experiments: [`firmware/pga460/`](firmware/pga460/) (register read, EEPROM bulk write, distance read).
 - C++: fork [AlexGolovko/PGA460-ESP32_Library](https://github.com/AlexGolovko/PGA460-ESP32_Library) with an "Adapt to ESP32-C3" commit (Oct 2024).
 
 ---
@@ -127,7 +127,7 @@ Folder [`firmware/micropython/`](firmware/micropython/), target **XIAO ESP32-C3,
 | `switcher.py` | No client for ~10 min → pulls D0 low and resets (power off) |
 | `store.py` | Shared state |
 | `runner.py` | Old sync loop (dead code, has a typo) |
-| `gps.py` | *(local only)* NMEA `$GPGGA` parser on UART1 |
+| `gps.py` | NMEA `$GPGGA` parser on UART1 (not used by `main.py` yet) |
 
 Flash and upload: see [Quick start](#quick-start).
 
@@ -153,11 +153,12 @@ Folder [`mobile/android/`](mobile/android/), package `com.gmail.golovkobalak.son
 
 ## Cloud (fishing trips)
 
-Separate repos, Feb – Apr 2024, **localhost only, never deployed**.
+Folder [`cloud/`](cloud/), Feb – Apr 2024, **localhost only, never deployed**. Copied in Dec 2026 from the original repos (history stays there); secret config files were left out.
 
-- **TripService:** [AlexGolovko/TripService](https://github.com/AlexGolovko/TripService). Spring Boot 3.2 (Java), MongoDB, Spring Security + JWT cookie, OpenAPI. Model: `User 1:N Trip 1:N SonarData`. Dockerfile targets AWS DocumentDB (RDS CA bundle).
-- **TripServiceFrontend:** Angular 17, login/signup, trips dashboard, Leaflet map of readings.
-- **TripUiService:** earlier Angular attempt with Google OAuth2, superseded.
+- **`cloud/trip-service/`** (from [AlexGolovko/TripService](https://github.com/AlexGolovko/TripService)): Spring Boot 3.2 (Java), MongoDB, Spring Security + JWT cookie, OpenAPI. Model: `User 1:N Trip 1:N SonarData`. Dockerfile targets AWS DocumentDB (RDS CA bundle).
+- **`cloud/web/`** (from TripServiceFrontend): Angular 17, login/signup, trips dashboard, Leaflet map of readings. `npm start` proxies to the backend on `:8080`.
+- **`cloud/tile-service/`**: empty stub for an offline-map tile cache (issue #52).
+- An earlier Angular attempt with Google OAuth2 (TripUiService) was dropped and is not in the repo.
 
 ---
 
@@ -168,7 +169,7 @@ Folder [`hardware/enclosure/freecad/`](hardware/enclosure/freecad/), designed in
 | File | Notes |
 |---|---|
 | `marshal_law_esp32PC3/esp32c3.FCStd` | Newest case for ESP32-C3 board (Nov 2023) |
-| `esp32c3-bottom.stl`, `esp32c3-up.stl`, `…pcbHolder.dxf`, `CE3E3V2_esp32c3-bottom.gcode` | *(local only)* print files, Ender-3 V2 |
+| `esp32c3-bottom.stl`, `esp32c3-up.stl`, `…pcbHolder.dxf`, `CE3E3V2_esp32c3-bottom.gcode` | Print files, Ender-3 V2 |
 | `UpPart.FCStd`, `DownPart.FCStd`, `downPartWIthThreatedInsert*.{FCStd,stl}` | Earlier two-part body with threaded insert |
 | `zeroDotOnw.stl` | First simple body |
 
@@ -219,7 +220,7 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 | Light enough to cast | 2 × 18650 (~90 g of cells alone) | 8 h needs far less: smaller LiPo, smaller board and case |
 | 8 h per charge | ~20 h on 3600 mAh | Already met; room to shrink the battery |
 | Battery in history | Sent live, stored per reading in Room | Show it in trip history views |
-| GPS on board | Phone GPS; `gps.py` local only | Firmware on `hardcore-sonar` 0.4 |
+| GPS on board | Phone GPS; `gps.py` parser only | Firmware on `hardcore-sonar` 0.4 |
 | Water switch-on | Manual (touch button) | Design needed: water-contact pads or capacitive sensing *(idea, not checked)* |
 | iPhone | Android only (Kotlin + Compose) | Choose cross-platform approach |
 | Echo / fish / bottom views | Depth only | Needs echo data first |
@@ -304,7 +305,7 @@ UltrasonicDeeper/
 | Firmware, apps, cloud, Gerbers, 3D | this repo (see [Repository layout](#repository-layout)) |
 | PCB sources (7 projects) | EasyEDA Standard, account `golovkobalak`: `sonar`, `sonar ESP32C#`, `hardcore-sonar`, `hardcore-sonar-0.4`, `PGA-460 prototype` |
 | Cloud backend + web | [`cloud/`](cloud/) (copied from [TripService](https://github.com/AlexGolovko/TripService) and the TripServiceFrontend repo, Dec 2026) |
-| PGA460 library | [PGA460-ESP32_Library](https://github.com/AlexGolovko/PGA460-ESP32_Library), local `Documents/pga460` |
+| PGA460 library | [PGA460-ESP32_Library](https://github.com/AlexGolovko/PGA460-ESP32_Library); experiments in `firmware/pga460/` |
 | App distribution | Firebase project `ultrasonicdeeper` |
 | Code quality | SonarCloud `alexgolovko_Android_DeepMapper` |
 | Fusion 360 body | Autodesk hub "deep mapper" → design "Deeper"; backup in `hardware/enclosure/fusion/` |
@@ -329,21 +330,22 @@ UltrasonicDeeper/
 **Firmware (XIAO ESP32-C3)**
 
 ```bash
-pip install esptool adafruit-ampy          # or: brew install esptool
+pip install esptool adafruit-ampy          # or: pipx install esptool adafruit-ampy
+# firmware image (gitignored *.bin): download ESP32_GENERIC_C3-20230426-v1.20.0.bin from micropython.org
 # hold BOOT, tap RESET, release BOOT
 esptool.py --chip esp32c3 --port /dev/cu.usbmodem1401 erase_flash
 esptool.py --chip esp32c3 --port /dev/cu.usbmodem1401 --baud 460800 \
-  write_flash -z 0x0 esp32c3-usb-20230426-v1.20.0.bin
+  write_flash -z 0x0 ESP32_GENERIC_C3-20230426-v1.20.0.bin
 cd firmware/micropython && ./uploader.sh /dev/cu.usbmodem1401
 screen /dev/cu.usbmodem1401 115200         # serial console
 ```
 
 Then join Wi-Fi `sonar` and connect to `ws://192.168.4.1:5000/sonar`.
 
-**Android app**
+**Android app** (`mobile/android/`)
 
 1. Add `local.properties` with `sdk.dir`.
-2. For releases: `secret/google_auth_cred.json` (Firebase service-account key) and env vars `ALIAS`, `KEY_PASSWORD`, `KEY_STORE_PASSWORD`, `SONAR_TOKEN`.
+2. Secrets: copy `.env.example` to `.env` in the repo root (gitignored), fill it in, and load it with `set -a; source .env; set +a` before building. Releases also need `mobile/android/secret/google_auth_cred.json` (Firebase service-account key, gitignored). CI reads the same names from GitHub Secrets.
 3. `./gradlew assembleDebug`, or `./gradlew release` to push to Firebase App Distribution.
 
 ---
