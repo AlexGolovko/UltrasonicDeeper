@@ -15,8 +15,8 @@ A small floating depth finder for fishing. An ESP32 inside a sealed, wirelessly 
 | Float v1 (XIAO ESP32-C3 + JSN-SR04T) | ✅ Works | Streams depth / battery / temperature ~5×/s, 0–37 m |
 | Android app v0.6.1 | ✅ Works | Live depth, depth map, offline tiles, Room storage |
 | Enclosure (FreeCAD, Ø70 mm, Qi) | ✅ Printed | Newest STLs + G-code for Ender-3 V2 |
-| Own PCB `hardcore-sonar` 0.2 → 0.4 | 🟡 Designed | 0.4 adds on-board GPS; firmware not ported to it |
-| PGA460 + 58 kHz transducer | 🟡 Prototype | UART talks to ESP32-C3; no depth reading in water yet |
+| Own PCB `hardcore-sonar` 0.4 | ✅ Baseline | Last working board (owner's memory); export in `hardware/pcb/hardcore-sonar-0.4/`. GPS drawn but not wired |
+| PGA460 + 58 kHz transducer | 🟡 Prototype | UART talks to ESP32-C3; no depth reading in water yet. Next generation = 0.4 + PGA460 |
 | On-float GPS (`gps.py`) | 🟡 Started | NMEA parser in `firmware/micropython/`, not wired into the firmware |
 | Cloud trips (`cloud/`) | 🟡 Not deployed | Backend + web app in the repo, run on localhost only |
 | Fusion 360 body "Deeper" | ✅ Saved | Spherical float, Apr 2024; exported to `hardware/enclosure/fusion/` |
@@ -61,6 +61,8 @@ The float is a dumb sensor that only **pushes**. The phone does GPS, storage, ma
 
 ## Hardware
 
+Full hardware specification (BOMs, GPIO maps, power path, PGA460 board, goal hardware, findings): [`hardware/hardware-spec.md`](hardware/hardware-spec.md).
+
 ### Board lineage
 
 | Gen | When | MCU | Sensor | Power | Source |
@@ -70,18 +72,18 @@ The float is a dumb sensor that only **pushes**. The phone does GPS, storage, ma
 | ESP-C3 | Oct 2022 | Ai-Thinker ESP-C3-32S / ESP-C3-12F | JSN-SR04T | — | issue #29 |
 | `sonar ESP32C#` v1–2.1 | 2023 | XIAO ESP32-C3 / ESP32-C3-MINI-1U | JSN-SR04T | MAX40200 ideal diode, AUIRF7343Q | EasyEDA |
 | `hardcore-sonar` 0.2–0.3 | Aug 2023 – Apr 2024 | ESP32-C3-MINI-1U-H4 | JSN-SR04T | TPS63001 buck-boost, TP4056, **BQ51050B Qi** | EasyEDA |
-| `hardcore-sonar` 0.4 | Apr 2024 | ESP32-C3-WROOM-02U | JSN-SR04T | TPS63001, BQ51050B | EasyEDA, adds **u-blox SAM-M10Q GPS** |
+| `hardcore-sonar` 0.4 | Apr 2024 | ESP32-C3-WROOM-02U-N4 | JSN-SR04T | TPS63001, BQ51050B, 1 Li-ion cell | EasyEDA; **u-blox SAM-M10Q GPS** in schematic but not wired or placed yet |
 | PGA-460 prototype | Jan 2023 – Nov 2024 | (ESP32-C3 via UART) | **TI PGA460-Q1 + Murata MA58MF14-7N (58 kHz)** + Würth 750317161 transformer | — | EasyEDA |
 
-Common across 2023+ boards: capacitive touch button (TTP223B module / TTP233H IC) instead of a mechanical switch, AUIRF7343Q dual MOSFET (likely sensor power switching — to confirm), RGB status LED, HY2.0-4P sensor connector.
+Common across 2023+ boards: capacitive touch button (TTP223B module / TTP233H IC) instead of a mechanical switch, AUIRF7343Q dual MOSFET as the soft power switch (touch turns on, GPIO0 holds, firmware releases), RGB status LED, HY2.0-4P sensor connector.
 
-### Current pinout (XIAO ESP32-C3, `firmware/micropython/pins.py`)
+### Current pinout (`firmware/micropython/pins.py`, matches `hardcore-sonar` 0.4)
 
 | Function | GPIO |
 |---|---|
 | Ultrasonic TRIG / ECHO | 3 / 4 |
 | Battery ADC (×2 divider) | 5 |
-| DS18B20 OneWire | 0 |
+| DS18B20 OneWire | 0 (clashes with the power latch; 0.4 has no DS18B20) |
 | LED blue / green / red | 10 / 6 / 7 |
 | D0 (power latch) | 0 |
 | GPS / PGA460 UART1 TX / RX | 21 / 20 |
@@ -254,6 +256,9 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 | ESP8266 → ESP32-C3 → XIAO | Size, power, newer MicroPython | #29 |
 | Qi charging + sealed case | Waterproofing without connectors | #35 |
 | Explore PGA460 + 58 kHz transducer | JSN-SR04T is an air-parking sensor; want real sonar quality | EasyEDA |
+| Next board is assembled by the fab (no more hand soldering) | Hand assembly of 0.4 was too much work (Dec 2026) | — |
+| `hardcore-sonar` 0.4 is the hardware baseline; its EasyEDA export lives in git | Last working board; EasyEDA is a private cloud account, git keeps a copy (Dec 2026) | [hardware spec](hardware/hardware-spec.md) |
+| Next generation = 0.4 + PGA460 front end on board | PGA460 goes further than the prototype: real echo processing on the float (Dec 2026) | [spec §7](hardware/hardware-spec.md#7-goal-hardware-next-generation-04--pga460) |
 
 ---
 
@@ -292,7 +297,9 @@ UltrasonicDeeper/
 │   ├── web/                  web app (Angular + Leaflet)
 │   └── tile-service/         offline-map tile cache (stub, issue #52)
 └── hardware/
+    ├── hardware-spec.md      hardware specification
     ├── pcb/                  Gerbers (EasyEDA exports)
+    │   └── hardcore-sonar-0.4/  baseline board: EasyEDA source, BOM, Gerbers, render
     └── enclosure/
         ├── freecad/          FreeCAD bodies + STL/G-code
         └── fusion/           Fusion 360 "Deeper" (.f3d, .stl)
@@ -315,9 +322,9 @@ UltrasonicDeeper/
 ## Open questions & next steps
 
 1. **Get one PGA460 depth reading in water.** This decides whether the next board is built around the PGA460 or stays on the JSN-SR04T.
-2. Which PCB was actually built and tested? What is the "christ pcb"?
+2. ~~Which PCB was actually built and tested?~~ `hardcore-sonar` 0.4: JLCPCB bare board, hand-assembled, worked in water (owner, Dec 2026). The "christ pcb" is probably this cross-shaped board (хрест = cross) *(guess)*.
 3. Port firmware to `hardcore-sonar` 0.4 and read its on-board GPS (start from `gps.py`).
-4. Confirm what the AUIRF7343Q switches.
+4. ~~Confirm what the AUIRF7343Q switches.~~ It is the main power switch (schematic, Dec 2026). Other schematic findings: see [hardware spec §8](hardware/hardware-spec.md#8-findings-to-check-before-the-next-board).
 5. Field results: photos, measured accuracy vs. a reference depth (also asked in issue #53).
 6. Deploy TripService or drop it; point `CLOUD_URL` at a real host.
 7. Faster offline maps (issue #52).

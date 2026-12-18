@@ -16,7 +16,7 @@ Every file in this repo is either **tracked** or **gitignored**. `git status` mu
 ## Project orientation
 
 - `README.md` is the single knowledge base (hardware, firmware, app, cloud, decisions, open questions). Read it first, and update it when something changes.
-- Layout: `firmware/` (MicroPython on XIAO ESP32-C3; `pga460/` experiments), `mobile/` (Android; iOS not started), `cloud/` (trip-service, web, tile-service stub), `hardware/` (pcb Gerbers, enclosure CAD).
+- Layout: `firmware/` (MicroPython on XIAO ESP32-C3; `pga460/` experiments), `mobile/` (Android; iOS not started), `cloud/` (trip-service, web, tile-service stub), `hardware/` (`hardware-spec.md`, pcb Gerbers + `hardcore-sonar-0.4` EasyEDA export, enclosure CAD).
 - Work locally. Don't push, open PRs or change external accounts (EasyEDA, Firebase, Autodesk, SonarCloud) unless asked. Every push to any branch triggers CI (`.github/workflows/UltrasonicSonar.yaml`), which distributes a signed APK to Firebase.
 
 ## Design philosophy
