@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./Android
+        working-directory: ./mobile/android
     env:
       KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
       ALIAS: ${{ secrets.ALIAS }}
@@ -36,7 +36,7 @@ jobs:
 
       - name: Firebase App Distribute
         env:
-          GOOGLE_APPLICATION_CREDENTIALS: ${{ github.workspace }}/Android/secret/google_auth_cred.json
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ github.workspace }}/mobile/android/secret/google_auth_cred.json
           GOOGLE_APPLICATION_CREDENTIALS_VALUE: ${{secrets.GOOGLE_APPLICATION_CREDENTIALS_VALUE}}
         run: ./scripts/config_google_auth_file.sh && ./gradlew release
-        working-directory: ./Android
+        working-directory: ./mobile/android

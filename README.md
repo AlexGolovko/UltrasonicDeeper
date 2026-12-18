@@ -1,20 +1,351 @@
-# Ultrasonic Depth Sensor with Websocket Communication
-The Ultrasonic Depth Sensor pet project involves using an Android phone as an ws client, an ESP32 running MicroPython as a Wi-Fi access point and ws server for sonar data, and an Angular app as a user interface.
+# UltrasonicDeeper — DIY fishing sonar
 
-The architecture consists of three main components:
+A small floating depth finder for fishing. An ESP32 inside a sealed, wirelessly charged float measures water depth with an ultrasonic sensor and streams it over its own Wi-Fi. An Android app adds GPS, stores every reading and draws a live depth view and a depth map over offline OpenStreetMap tiles.
 
-1. Android Phone as ws client
+> Built 2020 – 2024 (last activity Oct–Nov 2024). This page is the single knowledge base for the project: hardware, firmware, app, cloud, enclosure, decisions and open questions.
 
-2. ESP32 running MicroPython as Wi-Fi Access Point and ws server
-The ESP32 runs a MicroPython firmware and acts as a Wi-Fi access point. It publishes sonar data to the ws client running on the Android phone using the websocket protocol. The MicroPython code uses the ultrasonic sensor to read the depth of the water and publishes the sonar data to the ws client.
+**Contents:** [Status](#status) · [Architecture](#architecture) · [Hardware](#hardware) · [Sensors](#sensors--depth-measurement) · [Firmware](#firmware-micropython) · [Android app](#android-app) · [Cloud](#cloud-fishing-trips) · [Enclosure](#enclosure) · [Vision](#vision-target-product) · [Decisions](#key-decisions) · [Timeline](#timeline) · [Layout](#repository-layout) · [Where things live](#where-things-live) · [Open questions](#open-questions--next-steps) · [Quick start](#quick-start)
 
-3. Angular App as User Interface and ws client
-The Angular app runs on a web browser on a computer or a mobile device and displays the real-time depth readings from the ultrasonic sensor.
+---
 
-The interaction between the different components is as follows:
+## Status
 
-The ESP32 creates a wifi access point
-The Android phone connects to ESP32 via ws
-The ESP32 reads the depth data from the ultrasonic sensor and publishes it to the ws client running on the Android phone.
-The Android phone store data to db, and publishes it to the UI ws client
+| Part | State | Notes |
+|---|---|---|
+| Float v1 (XIAO ESP32-C3 + JSN-SR04T) | ✅ Works | Streams depth / battery / temperature ~5×/s, 0–37 m |
+| Android app v0.6.1 | ✅ Works | Live depth, depth map, offline tiles, Room storage |
+| Enclosure (FreeCAD, Ø70 mm, Qi) | ✅ Printed | Newest STLs + G-code for Ender-3 V2 |
+| Own PCB `hardcore-sonar` 0.2 → 0.4 | 🟡 Designed | 0.4 adds on-board GPS; firmware not ported to it |
+| PGA460 + 58 kHz transducer | 🟡 Prototype | UART talks to ESP32-C3; no depth reading in water yet |
+| On-float GPS (`gps.py`) | 🟡 Local only | NMEA parser, not committed |
+| Cloud trips (TripService + web) | 🟡 Local only | Runs on localhost, never deployed |
+| Fusion 360 body "Deeper" | ✅ Saved | Spherical float, Apr 2024; exported to `hardware/enclosure/fusion/` |
 
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Float["Float (sealed, Qi charging)"]
+        S[Ultrasonic sensor<br/>JSN-SR04T-2.0] -->|TRIG/ECHO| MCU[XIAO ESP32-C3<br/>MicroPython 1.20]
+        T[DS18B20<br/>water temp] -->|OneWire| MCU
+        B[Battery 2×18650<br/>ADC divider] --> MCU
+    end
+    MCU -->|"Wi-Fi AP 'sonar'<br/>ws://192.168.4.1:5000/sonar"| APP
+    subgraph Phone["Android phone"]
+        APP[Sonar app<br/>Kotlin + Compose] --> DB[(Room DB<br/>trips + readings)]
+        GPS[Phone GPS] --> APP
+        APP --> MAP[osmdroid map<br/>offline tiles]
+    end
+    APP -.->|"sync (WIP)<br/>/auth/login, /trips"| CLOUD[TripService<br/>Spring Boot + MongoDB]
+    CLOUD -.-> WEB[TripServiceFrontend<br/>Angular + Leaflet]
+```
+
+**Data contract (float → app),** one JSON text frame every ~200 ms:
+
+```json
+{"status": "200", "depth": "3.42", "battery": "3.95", "temperature": "14.5"}
+```
+
+| Field | Meaning |
+|---|---|
+| `status` | `200` = valid reading, `300` = failed (no echo, or deeper than 37 m) |
+| `depth` | metres |
+| `battery` | volts (cell voltage) |
+| `temperature` | °C from DS18B20; `-273` = sensor not found |
+
+The float is a dumb sensor that only **pushes**. The phone does GPS, storage, maps and UI.
+
+---
+
+## Hardware
+
+### Board lineage
+
+| Gen | When | MCU | Sensor | Power | Source |
+|---|---|---|---|---|---|
+| v0.1 | 2020 | WeMos D1 mini (ESP8266) | HC-SR04 (air only) | TP4056 + one 18650 | Fritzing `Sonar.fzz` (git history) |
+| `sonar` PCB | Oct 2021 | WEMOS D1 mini Pro → XIAO ESP32-C3 | JSN-SR04T-2.0, DS18B20 | 18650, IRLML MOSFETs | EasyEDA "sonar"; Gerbers in [`hardware/pcb/`](hardware/pcb/) |
+| ESP-C3 | Oct 2022 | Ai-Thinker ESP-C3-32S / ESP-C3-12F | JSN-SR04T | — | issue #29 |
+| `sonar ESP32C#` v1–2.1 | 2023 | XIAO ESP32-C3 / ESP32-C3-MINI-1U | JSN-SR04T | MAX40200 ideal diode, AUIRF7343Q | EasyEDA |
+| `hardcore-sonar` 0.2–0.3 | Aug 2023 – Apr 2024 | ESP32-C3-MINI-1U-H4 | JSN-SR04T | TPS63001 buck-boost, TP4056, **BQ51050B Qi** | EasyEDA |
+| `hardcore-sonar` 0.4 | Apr 2024 | ESP32-C3-WROOM-02U | JSN-SR04T | TPS63001, BQ51050B | EasyEDA, adds **u-blox SAM-M10Q GPS** |
+| PGA-460 prototype | Jan 2023 – Nov 2024 | (ESP32-C3 via UART) | **TI PGA460-Q1 + Murata MA58MF14-7N (58 kHz)** + Würth 750317161 transformer | — | EasyEDA |
+
+Common across 2023+ boards: capacitive touch button (TTP223B module / TTP233H IC) instead of a mechanical switch, AUIRF7343Q dual MOSFET (likely sensor power switching — to confirm), RGB status LED, HY2.0-4P sensor connector.
+
+### Current pinout (XIAO ESP32-C3, `firmware/micropython/pins.py`)
+
+| Function | GPIO |
+|---|---|
+| Ultrasonic TRIG / ECHO | 3 / 4 |
+| Battery ADC (×2 divider) | 5 |
+| DS18B20 OneWire | 0 |
+| LED blue / green / red | 10 / 6 / 7 |
+| D0 (power latch) | 0 |
+| GPS / PGA460 UART1 TX / RX | 21 / 20 |
+
+### Battery
+
+2 × 1800 mAh = 3600 mAh ≈ **20 h** runtime. Only the 4.2 → 3.4 V range is usable because of a XIAO ESP32-C3 quirk (issue #48). ADC: 11 dB attenuation, ×2 divider, correction factor `0.9237`.
+
+---
+
+## Sensors & depth measurement
+
+**JSN-SR04T-2.0** (named "A19" in code: `sonicSensorA19.py`) is a waterproof car-parking module used through the hull.
+
+```
+depth = 1482.7 m/s × echo_time / 2        # speed of sound in water
+air   = (331.5 + 0.6·T) × echo_time / 2   # air test mode
+```
+
+- 20 µs trigger pulse, `machine.time_pulse_us` with a 60 ms timeout.
+- Valid range 0 – 37 m; outside → `status 300`.
+- `precise_depth()` takes 3 readings and rejects the set if any pair differs by > 3 m (issue #7).
+- The app ignores a new point if depth is within ±0.1 m and position within ±0.00001° of an existing one.
+
+**PGA460 path (2023 – 2024).** TI PGA460-Q1 ultrasonic signal processor driving a Murata MA58MF14-7N 58 kHz transducer through a transformer. Its narrower beam and real echo processing promise better depth and possibly bottom profiling. Talks UART at 115200 baud with 2 stop bits. Code:
+- MicroPython experiments: `~/Documents/pga460` (register read, EEPROM bulk write, distance read).
+- C++: fork [AlexGolovko/PGA460-ESP32_Library](https://github.com/AlexGolovko/PGA460-ESP32_Library) with an "Adapt to ESP32-C3" commit (Oct 2024).
+
+---
+
+## Firmware (MicroPython)
+
+Folder [`firmware/micropython/`](firmware/micropython/), target **XIAO ESP32-C3, MicroPython 1.20**.
+
+| File | Role |
+|---|---|
+| `boot.py` | Creates Wi-Fi AP `sonar`, sets CPU 160 MHz |
+| `main.py` → `microdot_async_runner.py` | Microdot async server, websocket `/sonar` on port 5000, pushes JSON every 200 ms |
+| `sonicSensorA19.py` | TRIG/ECHO timing, depth calculation |
+| `deeper.py` | Range check, 3-sample filter |
+| `battery.py` | ADC battery voltage |
+| `thermometer.py` | DS18B20 |
+| `switcher.py` | No client for ~10 min → pulls D0 low and resets (power off) |
+| `store.py` | Shared state |
+| `runner.py` | Old sync loop (dead code, has a typo) |
+| `gps.py` | *(local only)* NMEA `$GPGGA` parser on UART1 |
+
+Flash and upload: see [Quick start](#quick-start).
+
+---
+
+## Android app
+
+Folder [`mobile/android/`](mobile/android/), package `com.gmail.golovkobalak.sonar`, **v0.6.1**, Kotlin + Jetpack Compose, minSdk 30.
+
+| Screen | What it does |
+|---|---|
+| `MainActivity` | Entry, session id |
+| `DeeperActivity` | Live depth canvas, markers, legend |
+| `MapActivity` | osmdroid map, offline tile download with progress/cancel, depth markers |
+| `DashboardActivity` | Fishing trips, login, cloud sync (WIP) |
+
+- **Storage (Room):** `TripEntity(sessionId, date)` 1:N `SonarDataEntity(depth, battery, temperature, time, lat, lon, alt, accuracy, tripId)`.
+- **Networking:** OkHttp websocket with 1 s auto-reconnect.
+- **Build config:** release `SONAR_URL=ws://192.168.4.1:5000/sonar`; `CLOUD_URL=http://10.0.2.2:8080` (emulator localhost, not a real server yet).
+- **CI/CD:** [`.github/workflows/UltrasonicSonar.yaml`](.github/workflows/UltrasonicSonar.yaml) builds, runs tests and SonarCloud (`alexgolovko_Android_DeepMapper`), then pushes a signed APK to **Firebase App Distribution** (project `ultrasonicdeeper`, group `first-squad`). Firebase is used for distribution only. No database, and old releases have expired.
+
+---
+
+## Cloud (fishing trips)
+
+Separate repos, Feb – Apr 2024, **localhost only, never deployed**.
+
+- **TripService:** [AlexGolovko/TripService](https://github.com/AlexGolovko/TripService). Spring Boot 3.2 (Java), MongoDB, Spring Security + JWT cookie, OpenAPI. Model: `User 1:N Trip 1:N SonarData`. Dockerfile targets AWS DocumentDB (RDS CA bundle).
+- **TripServiceFrontend:** Angular 17, login/signup, trips dashboard, Leaflet map of readings.
+- **TripUiService:** earlier Angular attempt with Google OAuth2, superseded.
+
+---
+
+## Enclosure
+
+Folder [`hardware/enclosure/freecad/`](hardware/enclosure/freecad/), designed in **FreeCAD**.
+
+| File | Notes |
+|---|---|
+| `marshal_law_esp32PC3/esp32c3.FCStd` | Newest case for ESP32-C3 board (Nov 2023) |
+| `esp32c3-bottom.stl`, `esp32c3-up.stl`, `…pcbHolder.dxf`, `CE3E3V2_esp32c3-bottom.gcode` | *(local only)* print files, Ender-3 V2 |
+| `UpPart.FCStd`, `DownPart.FCStd`, `downPartWIthThreatedInsert*.{FCStd,stl}` | Earlier two-part body with threaded insert |
+| `zeroDotOnw.stl` | First simple body |
+
+Design rules learned: Ø70 mm (down from 65 mm target / 100 g), **1.25 mm wall** under the Qi coil so wireless charging works through it, model adapted to the "christ pcb" in Oct 2023.
+
+### Fusion 360: "Deeper" (newest body, Apr 2024)
+
+The latest enclosure is a **spherical float** designed in Autodesk Fusion 360. It has a flat opening at the bottom for the transducer and a side loop for a tether line. The bounding box is about 74.5 × 70 × 61 mm (Ø70 mm sphere plus the loop).
+
+| File | Notes |
+|---|---|
+| `fusion/Deeper.f3d` | Fusion Archive: full editable design with history |
+| `fusion/Deeper.stl` | Print-ready mesh, 24,818 triangles |
+
+The source lives in Autodesk hub "deep mapper" (Hub ID `gmail3765917`), project "Admin Project". That hub was locked for inactivity on 21 Oct 2026 and restored by Autodesk support on 17 Dec 2026. Open Fusion at least once a year to keep it active, and keep the exports here as the backup.
+
+---
+
+## Vision (target product)
+
+Set by the owner in Dec 2026. Every new feature should say which of these goals it moves forward.
+
+**Float (sonar)**
+- High-frequency transducer with real echo processing (full echo envelope, not only time of flight), so the app can show fish and bottom structure. Current path: PGA460 + Murata MA58MF14-7N 58 kHz.
+- Wireless (Qi) charging, sealed case.
+- As light as possible, so it can be cast with a feeder rod.
+- At least 8 h on one charge.
+- Battery level saved with every reading, so it appears in trip history.
+- GPS on board (started in `hardcore-sonar` 0.4 with u-blox SAM-M10Q).
+- Switches on by itself when it is put in water.
+
+**Mobile app**
+- Android and iPhone.
+- Views: depth map, echo view, fish view, bottom structure view.
+- Offline maps.
+- Trips recorded locally and synced to the web app automatically.
+
+**Web app**
+- Your own trips.
+- Other users' data only as merged depth maps, never as their trips, so nobody's tracks or spots can be traced back to them.
+- In rarely visited places, show data only where several users have contributed, so a single person's spot is not revealed.
+
+### Gap from today
+
+| Goal | Today | Gap |
+|---|---|---|
+| Echo processing | JSN-SR04T, time of flight only | PGA460 depth in water, then echo data over the websocket |
+| Light enough to cast | 2 × 18650 (~90 g of cells alone) | 8 h needs far less: smaller LiPo, smaller board and case |
+| 8 h per charge | ~20 h on 3600 mAh | Already met; room to shrink the battery |
+| Battery in history | Sent live, stored per reading in Room | Show it in trip history views |
+| GPS on board | Phone GPS; `gps.py` local only | Firmware on `hardcore-sonar` 0.4 |
+| Water switch-on | Manual (touch button) | Design needed: water-contact pads or capacitive sensing *(idea, not checked)* |
+| iPhone | Android only (Kotlin + Compose) | Choose cross-platform approach |
+| Echo / fish / bottom views | Depth only | Needs echo data first |
+| Auto sync | Manual, localhost backend | Deploy TripService, background sync |
+| Shared anonymous maps | None | Aggregation + privacy threshold in TripService |
+
+### Suggested order
+
+1. `pga460-first-depth`: one PGA460 depth reading in water (unblocks everything echo-related).
+2. `stream-echo-profile`: send the PGA460 echo envelope alongside depth (extends the `sonar-stream` spec).
+3. `onboard-gps`: firmware for `hardcore-sonar` 0.4 GPS; float sends position.
+4. `light-float`: battery and case sized for 8 h and casting weight; water switch-on.
+5. `echo-views`: echo, fish and bottom structure views in the app.
+6. `trip-sync`: deploy TripService and sync trips automatically.
+7. `shared-depth-maps`: anonymous merged maps with a minimum-contributors rule.
+8. `ios-app`: iPhone support (decide the approach first).
+
+---
+
+## Key decisions
+
+| Decision | Why | Ref |
+|---|---|---|
+| Phone is the screen; float is a dumb sensor | Small, cheap float; phone gives GPS, storage, maps | — |
+| Float is its own Wi-Fi AP | Works on a lake with no internet | — |
+| Don't auto-connect phone Wi-Fi | Android versions behave differently | #12 |
+| Websocket **push**, no request/response | Simpler, lower latency | #36 |
+| MQTT tried and **rejected** | "not sync and stable enough" | #36 |
+| WebView + Angular → native Compose | Hybrid bridge (JS↔Java, then local REST) too complex | #11, #24, #33 |
+| Java → Kotlin | "for increasing fun of this project" | #27 |
+| ESP8266 → ESP32-C3 → XIAO | Size, power, newer MicroPython | #29 |
+| Qi charging + sealed case | Waterproofing without connectors | #35 |
+| Explore PGA460 + 58 kHz transducer | JSN-SR04T is an air-parking sensor; want real sonar quality | EasyEDA |
+
+---
+
+## Timeline
+
+| When | Milestone |
+|---|---|
+| Apr 2020 | Start: D1 mini + HC-SR04, socket/JSON API, WebView app |
+| Jul 2020 | v0.2: temperature, GPS, depth limits |
+| Sep 2020 | CI + Firebase App Distribution; Angular UI |
+| Oct 2020 | First stable release, map view |
+| Nov 2020 – Jan 2021 | Websocket link; fragments |
+| Mar – May 2021 | Canvas map, cached tiles, path + depth view |
+| Oct – Nov 2021 | Logcat capture, MicroPython 1.17, **first PCB (EasyEDA)**, first 3D body |
+| Sep – Oct 2022 | Local REST bridge, SonarCloud, Angular 14, Kotlin, **ESP32-C3** |
+| Nov 2022 – Jul 2023 | MQTT → HTTP → ws on Android → **ws server on ESP32 (Microdot)**; v0.5 |
+| Aug – Oct 2023 | **Native Compose app**, Room, osmdroid; Ø70 mm Qi body; `hardcore-sonar` PCB |
+| Feb – Apr 2024 | TripService cloud + web; trips & login in app; `hardcore-sonar` 0.4 with GPS |
+| Oct – Nov 2024 | **PGA460** UART bring-up on ESP32-C3 (last activity) |
+
+---
+
+## Repository layout
+
+```
+UltrasonicDeeper/
+├── README.md                 this page
+├── firmware/
+│   ├── micropython/          float firmware (XIAO ESP32-C3, JSN-SR04T)
+│   └── pga460/               PGA460 UART experiments (MicroPython, Oct 2024)
+├── mobile/
+│   ├── android/              Android app (Kotlin + Compose)
+│   └── ios/                  goal, not started
+├── cloud/
+│   ├── trip-service/         backend (Spring Boot + MongoDB)
+│   ├── web/                  web app (Angular + Leaflet)
+│   └── tile-service/         offline-map tile cache (stub, issue #52)
+└── hardware/
+    ├── pcb/                  Gerbers (EasyEDA exports)
+    └── enclosure/
+        ├── freecad/          FreeCAD bodies + STL/G-code
+        └── fusion/           Fusion 360 "Deeper" (.f3d, .stl)
+```
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Firmware, apps, cloud, Gerbers, 3D | this repo (see [Repository layout](#repository-layout)) |
+| PCB sources (7 projects) | EasyEDA Standard, account `golovkobalak`: `sonar`, `sonar ESP32C#`, `hardcore-sonar`, `hardcore-sonar-0.4`, `PGA-460 prototype` |
+| Cloud backend + web | [`cloud/`](cloud/) (copied from [TripService](https://github.com/AlexGolovko/TripService) and the TripServiceFrontend repo, Dec 2026) |
+| PGA460 library | [PGA460-ESP32_Library](https://github.com/AlexGolovko/PGA460-ESP32_Library), local `Documents/pga460` |
+| App distribution | Firebase project `ultrasonicdeeper` |
+| Code quality | SonarCloud `alexgolovko_Android_DeepMapper` |
+| Fusion 360 body | Autodesk hub "deep mapper" → design "Deeper"; backup in `hardware/enclosure/fusion/` |
+
+---
+
+## Open questions & next steps
+
+1. **Get one PGA460 depth reading in water.** This decides whether the next board is built around the PGA460 or stays on the JSN-SR04T.
+2. Which PCB was actually built and tested? What is the "christ pcb"?
+3. Port firmware to `hardcore-sonar` 0.4 and read its on-board GPS (start from `gps.py`).
+4. Confirm what the AUIRF7343Q switches.
+5. Field results: photos, measured accuracy vs. a reference depth (also asked in issue #53).
+6. Deploy TripService or drop it; point `CLOUD_URL` at a real host.
+7. Faster offline maps (issue #52).
+8. **Security:** move Wi-Fi credentials out of `firmware/micropython/boot.py` into a git-ignored `secrets.py` and change that password. It is in the public history.
+
+---
+
+## Quick start
+
+**Firmware (XIAO ESP32-C3)**
+
+```bash
+pip install esptool adafruit-ampy          # or: brew install esptool
+# hold BOOT, tap RESET, release BOOT
+esptool.py --chip esp32c3 --port /dev/cu.usbmodem1401 erase_flash
+esptool.py --chip esp32c3 --port /dev/cu.usbmodem1401 --baud 460800 \
+  write_flash -z 0x0 esp32c3-usb-20230426-v1.20.0.bin
+cd firmware/micropython && ./uploader.sh /dev/cu.usbmodem1401
+screen /dev/cu.usbmodem1401 115200         # serial console
+```
+
+Then join Wi-Fi `sonar` and connect to `ws://192.168.4.1:5000/sonar`.
+
+**Android app**
+
+1. Add `local.properties` with `sdk.dir`.
+2. For releases: `secret/google_auth_cred.json` (Firebase service-account key) and env vars `ALIAS`, `KEY_PASSWORD`, `KEY_STORE_PASSWORD`, `SONAR_TOKEN`.
+3. `./gradlew assembleDebug`, or `./gradlew release` to push to Firebase App Distribution.
+
+---
+
+License: see [LICENSE](LICENSE).

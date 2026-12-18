@@ -1,0 +1,38 @@
+<div style="padding: 20px">
+  <h2>Ultrasonic Depth Sensor with Websocket Communication</h2>
+  <p>The Ultrasonic Depth Sensor pet project involves:</p>
+  <ul>
+    <li>Using an Android phone as a WebSocket (WS) client</li>
+    <li>Using an ESP32 running MicroPython as a Wi-Fi access point and WS server for sonar data</li>
+    <li>Using an Angular app as a user interface</li>
+  </ul>
+  <div style="display: flex; justify-content: center; align-items: center;">
+    <button mat-raised-button color="primary" routerLink="/dashboard">Go to Dashboard</button>
+  </div>
+  <h3>Architecture</h3>
+  <p>The architecture consists of three main components:</p>
+  <ol>
+    <li><strong>Android Phone as WS Client:</strong> The Android phone acts as a WebSocket client.</li>
+    <li><strong>ESP32 running MicroPython as Wi-Fi Access Point and WS Server:</strong> The ESP32 runs MicroPython
+      firmware and serves as a Wi-Fi access point. It publishes sonar data to the WS client running on the Android phone
+      using the WebSocket protocol. The MicroPython code reads the depth of the water from the ultrasonic sensor and
+      publishes the sonar data to the WS client.
+    </li>
+    <li><strong>Angular App as User Interface and WS Client:</strong> The Angular app runs on a web browser on a
+      computer
+      or a mobile device. It displays real-time depth readings from the ultrasonic sensor.
+    </li>
+  </ol>
+
+  <h3>Interaction</h3>
+  <p>The interaction between the different components is as follows:</p>
+  <ol>
+    <li>The ESP32 creates a Wi-Fi access point.</li>
+    <li>The Android phone connects to the ESP32 via WS.</li>
+    <li>The ESP32 reads the depth data from the ultrasonic sensor and publishes it to the WS client running on the
+      Android
+      phone.
+    </li>
+    <li>The Android phone stores data to a database and publishes it to the UI WS client.</li>
+  </ol>
+</div>

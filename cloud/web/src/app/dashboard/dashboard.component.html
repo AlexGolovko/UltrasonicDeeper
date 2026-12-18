@@ -1,0 +1,19 @@
+<link rel="stylesheet" href="../home/home.component.css">
+<div class="row" style="height: 87%; text-align: center">
+  <div class="leaflet-map">
+    <h2>Leaflet Map</h2>
+    <app-leaflet-map class="app-leaflet-map" [chosenTrip]="chosenTrip"></app-leaflet-map>
+  </div>
+  <div class="trips">
+    <h2>Your fishing trips</h2>
+    <ul style="text-align: left">
+      <li *ngFor="let trip of trips" (click)="handleTripClick(trip)">
+        Trip id: {{ trip.sessionId }} date: {{ trip.date }}
+        <mat-checkbox>
+          Trip id: {{ trip.sessionId }} date: {{ trip.date }}
+        </mat-checkbox>
+      </li>
+
+    </ul>
+  </div>
+</div>

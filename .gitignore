@@ -9,3 +9,28 @@ SonarApp/secrets/
 *.iml
 key.properties
 local.properties
+# --- OS / IDE ---
+.DS_Store
+.idea/
+.fleet/
+*.FCBak
+
+# --- secrets & local-only ---
+mobile/android/secret/
+env.prop
+secrets.py
+
+# --- generated / downloaded / scratch ---
+*.bin
+mobile/android/temp
+mobile/android/app/gradle/
+openspec-files.tgz
+venv/
+
+# --- local tooling (not shared) ---
+openspec/
+.agents/
+.claude/
+
+# --- env secrets ---
+.env

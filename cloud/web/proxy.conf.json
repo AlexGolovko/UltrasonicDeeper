@@ -1,0 +1,29 @@
+{
+  "/auth": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "pathRewrite": {
+      "^/": ""
+    },
+    "logLevel": "info",
+    "changeOrigin": true
+  },
+  "/trips": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "pathRewrite": {
+      "^/": ""
+    },
+    "logLevel": "info",
+    "changeOrigin": true
+  },
+  "/sonardatas": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "pathRewrite": {
+      "^/": ""
+    },
+    "logLevel": "info",
+    "changeOrigin": true
+  }
+}

@@ -1,0 +1,20 @@
+.leaflet-map {
+  float: left;
+  width: 60%;
+  height: 100%;
+}
+
+.trips {
+  float: left;
+  width: 40%;
+  height: 100%;
+}
+
+.mat-card-content{
+  height: 100%;
+}
+
+.app-leaflet-map{
+  height: 100%;
+  width: 100%;
+}

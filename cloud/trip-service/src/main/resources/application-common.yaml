@@ -1,0 +1,19 @@
+springdoc.swagger-ui:
+  enabled: true
+  csrf:
+    enabled: true
+  show-actuator: true
+spring:
+  security:
+    oauth2:
+      client:
+        resources:
+          oauth2:
+            enabled: true
+
+  data:
+    mongodb:
+      database: sonar
+      auto-index-creation: on
+
+logging.level.org.springframework.security: DEBUG

@@ -1,0 +1,16 @@
+.container {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.container h1 {
+  text-align: center;
+}
+
+.container button {
+  margin-left: 10px;
+}
+
+.container div {
+  text-align: right;
+}

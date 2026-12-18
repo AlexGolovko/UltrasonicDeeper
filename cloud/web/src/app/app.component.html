@@ -1,0 +1,11 @@
+<main>
+  <div class="container">
+    <h1 routerLink="/">{{ title }}</h1>
+    <div *ngIf="isVisible()">
+      <button mat-raised-button color="primary" routerLink="/login">Sign in</button>
+      <button mat-raised-button color="primary" routerLink="/signup">Sign up</button>
+    </div>
+  </div>
+</main>
+
+<router-outlet/>
