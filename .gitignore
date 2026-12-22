@@ -34,3 +34,12 @@ openspec/
 
 # --- env secrets ---
 .env
+
+# KiCad local/user files
+*.kicad_prl
+*.lck
+*-backups/
+fp-info-cache
+
+# datasheet PDFs: local only, lists and checksums are tracked
+hardware/pcb/*/datasheets/*.pdf

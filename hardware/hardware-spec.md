@@ -3,11 +3,11 @@
 What the float hardware is today and what the next float must be.
 
 - **Baseline: `hardcore-sonar` 0.4** is the last working board (owner, Dec 2026). Every new board starts from it. Its EasyEDA export is stored in [`pcb/hardcore-sonar-0.4/`](pcb/hardcore-sonar-0.4/).
-- **Next generation: 0.4 + PGA460.** The PGA-460 prototype proved the UART link; the next board takes that front end further and puts it on the float (see §7). Part numbers and GPIO pins are taken from the EasyEDA sources (BOM and schematic netlist, read 18 Dec 2026) and from `firmware/`. Anything not read from a source is marked *(guess)* or *(to verify)*.
+- **Next generation: TUSS4470 instead of PGA460** (decided Dec 2026), added to the 0.5 board; requirements in §7. The PGA-460 prototype (§4) is kept for reference. Part numbers and GPIO pins are taken from the EasyEDA sources (BOM and schematic netlist, read 18 Dec 2026) and from `firmware/`. Anything not read from a source is marked *(guess)* or *(to verify)*.
 
 Back to the knowledge base: [README](../README.md).
 
-**Contents:** [Boards at a glance](#1-boards-at-a-glance) · [hardcore-sonar 0.4](#2-hardcore-sonar-04-newest-float-board) · [Firmware pin map](#3-firmware-pin-map-vs-boards) · [PGA-460 prototype](#4-pga-460-prototype-board) · [Sensors](#5-sensors-and-transducers) · [Enclosure](#6-enclosure-constraints) · [Goal hardware](#7-goal-hardware-next-float) · [Findings to fix](#8-findings-to-check-before-the-next-board)
+**Contents:** [Boards at a glance](#1-boards-at-a-glance) · [hardcore-sonar 0.4 and 0.5](#2-hardcore-sonar-04-and-05) · [Firmware pin map](#3-firmware-pin-map-vs-boards) · [PGA-460 prototype](#4-pga-460-prototype-board) · [Sensors](#5-sensors-and-transducers) · [Enclosure](#6-enclosure-constraints) · [Goal hardware](#7-goal-hardware-next-generation-05--tuss4470) · [Findings to fix](#8-findings-to-check-before-the-next-board)
 
 ---
 
@@ -25,108 +25,10 @@ The owner remembers 0.4 as the latest working version, so it is the baseline.
 
 ---
 
-## 2. hardcore-sonar 0.4 (baseline, last working board)
+## 2. hardcore-sonar 0.4 and 0.5
 
-### Board
-
-| Property | Value | Source |
-|---|---|---|
-| Size | 65 × 65 mm (EasyEDA Gerber dialog) | Gerber export |
-| Shape | **Cross ("plus") shape** inside a Ø65 mm circle: two 28.0 mm wide arms, 58.7 mm tip to tip, arm ends rounded to R32.5 mm | PCB outline |
-| Layers | 2 (top + bottom copper) | PCB |
-| Passives | All 1206 (hand-solderable) | BOM |
-
-![hardcore-sonar 0.4 PCB, top view](pcb/hardcore-sonar-0.4/pcb-render.png)
-
-Exported files in [`pcb/hardcore-sonar-0.4/`](pcb/hardcore-sonar-0.4/): `schematic.json` and `pcb.json` (EasyEDA Standard source, re-importable via File → Open → EasyEDA Source), `bom.csv`, `gerber.zip`, `pcb-render.png`.
-
-### As built (owner, Dec 2026)
-
-| Item | What was used |
-|---|---|
-| Manufacturing | Bare PCB from JLCPCB, parts soldered by hand. Worked in water. (Owner: no more hand assembly for the next board.) |
-| Battery | Single LiPo pouch, about 30 × 40 mm ("3040" size, capacity not recorded), on `BAT` |
-| Qi coil | Receiver coil taken from a cheap phone Qi charger, on `QI` |
-| Antenna | External U.FL antenna glued to the inside top of the case, next to the Qi coil |
-| Ultrasonic sensor | JSN-SR04T, probably v2.0; works reliably from the 3.0–4.2 V battery rail |
-| Touch | Works through the printed wall |
-| GPS | Not fitted |
-| DS18B20 | Fitted by hand. Most likely: VDD on the `3.3v` test pad next to C3 (close to `BOOT`), GND from `BOOT` pin 2 or a GND via, data on a GPIO0 via *(guess from the PCB, check the real board)* |
-
-Test pads on the PCB (from `pcb.json`): `+3.3V` next to C3, `+PWR` on the left arm, `TX` / `RX` next to U2, `VBAT` next to `BAT`, `VTOUCH` near U5.
-
-On the PCB, H1 pin 1 is on the `+PWR` net, so USB 5 V goes straight onto the switched rail (and to CN2 pin 4). The Q6 ideal diode stops it from back-feeding the battery.
-
-The cross shape is probably the "christ pcb" (хрест = cross) that the enclosure notes from Oct 2023 mention *(guess)*.
-
-### Bill of materials (active parts and connectors)
-
-| Ref | Part | Package | Role |
-|---|---|---|---|
-| U2 | Espressif **ESP32-C3-WROOM-02U-N4** (4 MB flash, U.FL antenna connector) | module 18 × 14.3 mm | MCU, Wi-Fi AP |
-| U3 | TI **TPS63001DRCR** + L1 2.2 µH (CMP321609UD2R2MT) | VSON-10 | Buck-boost, battery or USB → **3.3 V** |
-| U8 | TI **BQ51050BRHLR** | QFN-20 | Qi receiver **and** Li-ion charger (4.2 V) in one chip; coil on header `QI` |
-| U7 | Infineon **AUIRF7343Q** (BOM line: IRF7343TRPBF) | SOIC-8 | Dual N + P MOSFET: **soft power switch** (see below) |
-| U5 | Tontek **TTP233H-BA6** | SOT-23-6 | Capacitive touch button; touch pad on net `PAD`, C13 0–50 pF (DNP) sets sensitivity |
-| Q6 | **IRLML2244TRPBF** (P-MOSFET) | SOT-23 | Battery reverse-current / ideal-diode path, with Q5 + Q7 |
-| Q5, Q7 | **2N3906** (PNP) | SOT-23 | Current mirror that drives Q6 gate *(function inferred from topology)* |
-| U1 | u-blox **SAM-M10Q** GPS (patch antenna on module) | LCC-20 15.5 × 15.5 mm | **In schematic, but no pin is wired and it is not placed on the PCB** |
-| D3 | RGB LED, common cathode, through-hole | — | Status LED |
-| CH1, CH2 | LTST-C150KRKT red 1206 | — | CH1: touch output, CH2: Qi charging (`CHG#`) |
-| D2, D4 | CD4148WP | 1206 | OR-ing of touch output and GPIO hold line |
-| CN2 | HY2.0-4P (WAFER-HY2.0-4PWB) | SMD | Sensor connector |
-| H1 | 1 × 4 header 2.54 mm | — | USB programming header |
-| BAT, QI, BOOT, RESET | 1 × 2 headers 2.54 mm | — | Battery, Qi coil, boot and reset jumpers |
-
-### Power path
-
-```
-Qi coil ─► U8 BQ51050B (rectifier + 4.2 V charger) ─► vbat ─► Q6/Q5/Q7 ideal diode ─► vtouch
-                                                                                         │
-                                   TTP233H touch ─► D4 ─┐                                 ▼
-                                   ESP GPIO0  ───► D2 ─┴► "touch" ─► U7 N-FET ─► U7 P-FET (high-side switch)
-                                                                                         │
-                                                                                         ▼
-                                                             +pwr ─► U3 TPS63001 ─► +3.3 V ─► ESP32-C3
-                                                               └──► CN2 pin 4 (sensor power)
-                                                               └──► R11/R19 divider ─► GPIO5 (battery ADC)
-USB 5 V (H1 pin 1, "vusb") ─────────────────────────────────────► U3 VIN (also feeds the 3.3 V rail)
-```
-
-How it switches on and off:
-1. Touching the pad makes TTP233H drive "touch" high through D4. U7's N-channel FET pulls the P-channel gate low and the board powers up.
-2. Firmware drives **GPIO0** high, which holds "touch" high through D2 after the finger is gone (power latch).
-3. `switcher.py` pulls GPIO0 low after ~10 min with no client; the P-FET opens and the board turns itself off.
-
-This answers README open question 4: the AUIRF7343Q is the main power switch.
-
-Single Li-ion cell (one `BAT` header). The 2 × 18650 pack in the README belongs to the older module-based float.
-
-### ESP32-C3 GPIO allocation (from netlist)
-
-| GPIO | Net | Goes to | Function |
-|---|---|---|---|
-| 0 | `GPIOD0` | D2 → power latch | **Power hold** (high = stay on) |
-| 1 | — | not connected | free |
-| 2 | `GPIO8/GPIO2` | R12 10 kΩ → 3.3 V | strapping pull-up (tied to GPIO8, see §8) |
-| 3 | `GPIO3` | CN2 pin 2 | Ultrasonic **TRIG** |
-| 4 | `GPIO4` | CN2 pin 1 | Ultrasonic **ECHO** |
-| 5 | `GPIO5` | R11 220 kΩ / R19 220 kΩ from +pwr | **Battery ADC**, ÷2 |
-| 6 | `GPIO6` | R21 100 Ω → D3 green | LED green |
-| 7 | `GPIO7` | R20 100 Ω → D3 red | LED red |
-| 8 | `GPIO8/GPIO2` | R12 10 kΩ → 3.3 V | strapping pull-up |
-| 9 | `GPIO9` | `BOOT` jumper to GND, C7 10 pF | Boot mode strap |
-| 10 | `GPIO10` | R23 100 Ω → D3 blue | LED blue |
-| 18 / 19 | `GPIO18` / `GPIO19` | H1 pins 2 / 3 | Native USB D− / D+ (flashing, console) |
-| 20 / 21 | `RX` / `TX` | labels only, not connected | free UART0 (meant for GPS, not wired) |
-| EN | `CHIP_EN` | R22 10 kΩ pull-up, C10 1 µF, `RESET` jumper | Reset |
-
-### Connectors
-
-| Connector | Pin 1 | Pin 2 | Pin 3 | Pin 4 |
-|---|---|---|---|---|
-| CN2 (HY2.0-4P, sensor) | GPIO4 ECHO | GPIO3 TRIG | GND | +pwr (battery voltage, 3.0–4.2 V) |
-| H1 (2.54 mm, USB) | USB 5 V (`+PWR` on the PCB) | GPIO18 D− | GPIO19 D+ | GND |
+- **0.4** ([details](pcb/hardcore-sonar-0.4/proposal.md)): the last working float board (Apr 2024). It has an ESP32-C3-WROOM-02U, a JSN-SR04T, Qi charging and touch wake, was hand-soldered and worked in water, and is the baseline for every new board.
+- **0.5** ([details](pcb/hardcore-sonar-0.5/proposal.md)): the same circuit with 0603 and free JLCPCB parts, so JLCPCB can assemble it with only 5 fee parts. It is ready to order (KiCad, DRC clean), not built yet.
 
 ---
 
@@ -220,53 +122,148 @@ Depth math and filtering are in the README section "Sensors & depth measurement"
 
 ---
 
-## 7. Goal hardware (next generation: 0.4 + PGA460)
+## 7. Goal hardware (next generation: 0.5 + TUSS4470)
 
-The next board is `hardcore-sonar` 0.4 with the PGA460 front end moved on board, taken further than the prototype. Targets come from the owner's vision (Dec 2026). Candidate parts are **proposals**, not decisions.
+The next sonar board is `hardcore-sonar` 0.5 with a TI **TUSS4470** sonar front end on board. It replaces the PGA460 plan (decision: README, Dec 2026). The circuit follows the [Open Echo](https://github.com/Neumi/open_echo) shield v3.2 (commit `870501d`), changed where a 1-cell battery and an ESP32-C3 need it. Nothing here is tested yet. *(proposal)* and *(estimate)* mark what is not from a source.
 
 ### Requirements
 
 | # | Requirement | Target | How to check |
 |---|---|---|---|
-| H1 | Echo processing, not only time of flight | PGA460 echo envelope + depth, ≥ 10 readings/s *(proposal)* | Bench, then lake vs. a weighted line |
+| H1 | Echo processing, not only time of flight | Full echo envelope + depth, ≥ 10 readings/s *(proposal)* | Lake vs. a weighted line |
 | H2 | Light enough to cast with a feeder rod | **≤ 60 g** total, Ø ≤ 70 mm *(proposal, owner to confirm)* | Kitchen scale |
 | H3 | Runtime | **≥ 8 h** continuous streaming | Bench discharge log |
 | H4 | Battery logged | Battery voltage in every reading (already in stream) | App history |
-| H5 | GPS on board | u-blox SAM-M10Q wired to UART0 (GPIO20/21), V_BCKP for fast fix | Fix time, position in stream |
+| H5 | GPS on board | Parked for later (owner, Dec 2026); GPIO20/21 stay reserved | Fix time |
 | H6 | Switches on in water | Water-contact or capacitive wake *(idea, not checked)* | Dunk test |
+| H8 | Shallowest depth | **0.5–1 m** (owner, Dec 2026) | Tank or pier, vs. a tape |
 | H7 | Sealed, wireless charging | Qi, no openings; IP67-style | Submersion test |
+
+### Sonar circuit rules
+
+| # | Rule | Why |
+|---|---|---|
+| S1 | **200 kHz water transducer** (owner, Dec 2026; dual-band wanted later if a small one exists). Model still open, see the options below. Frequency sets the filter capacitors: 200 kHz = CFLT 3.3 nF + CINN 22 nF; 40 kHz = 15 nF + 100 nF (Open Echo values) | Wrong values give weak, noisy echoes. Leave a second, empty footprint in parallel for each |
+| S2 | **Boost `+PWR` to about 22 V, not 34 V.** LM2733X (C80169), R4 374 kΩ, R7 22 kΩ → 22.1 V | From a 3.0 V cell, 34 V needs about 91 % duty cycle; the LM2733X only guarantees 87 %. 22 V needs about 87 %. Open Echo's > 50 m tests ran at 15–20 V |
+| S3 | **Use the TUSS4470's internal VDRV regulator (5–20 V).** Leave out Open Echo's J2 / R5 / D1 path, and J1 / J8 | VPWR must stay above VDRV + 0.3 V; drive voltage is then set in software. The chip forgets it at power-off, so the firmware stores the value in ESP32 flash and writes register 0x16 (VDRV_CTRL, 5 V + n) at every start |
+| S4 | VDRV reservoir 10 µF 50 V; VPWR 1 µF + 100 nF close to the pin | Burst energy |
+| S5 | **VDD = 3.3 V through a ferrite bead** (600 Ω at 100 MHz, 0603, C1002) with filter capacitors 1 µF + 100 nF + 10 nF at the pin (owner, Dec 2026) | VDD range is 3.1–5.5 V. TI recommends an LDO and says a noisy VDD raises the noise floor. Our 3.3 V comes from a switching TPS63001, and the cell is too low to feed a 3.3 V LDO |
+| S6 | **VOUT → 10 kΩ / 33 kΩ divider → an ADC1 pin** *(proposal)* | VOUT swings to 3.3 V, the C3's ADC measures to 2.5 V. ADC1 is GPIO0–4 only |
+| S7 | INP from OUTA through 200 Ω + 330 pF **100 V** C0G (C113820; Open Echo's own C54916693 was not found at JLCPCB) | Sees the full transmit voltage |
+| S8 | Transducer connector: SIG+, SIG−, SHIELD. Replaces CN2 | Up to 40 V peak-to-peak across it; both signal wires are driven, neither is ground |
+| S9 | Transducer ground (SGND, CFLT, CINN, shield) as its own area, joined to GND at one point | TI layout guideline; Open Echo uses a 0 Ω link |
+| S10 | Keep INP / INN / VOUT short and away from SPI, IO2, both switching converters and the U.FL antenna | The input detects microvolts |
+
+### Transducer options
+
+Beam = calculated -3 dB full angle at 200 kHz in water (1482 m/s) for the active face; spot = width on the bottom at 5 m.
+
+| Active face | Beam | Spot at 5 m | Fit in the Fusion "Deeper" body |
+|---|---|---|---|
+| 16 mm | 28° | 2.5 m | Fits today |
+| 22 mm | 20° | 1.8 m | Matches today's bottom recess (Ø22.2 mm, measured from `Deeper.stl`) |
+| 30 mm | 15° | 1.3 m | Needs a new bottom; the inner floor is flat to Ø32.6 mm |
+| 40 mm and up | 11° or less | 1.0 m | Too big, and a narrow beam swings off the bottom when the float rocks |
+
+| Part | Bands | Beam | Weight | Note |
+|---|---|---|---|---|
+| Deep Minds BBDM-200K-UW | 200 kHz | 14° | 30 g | 1500 pF. Size, price and minimum depth not published: ask |
+| Piezo Hannas PHW-200/1M | 200 kHz + 1 MHz | 27° / 7.5° | 135 g with 2 m cable | 0.6–120 m / 0.05–3 m. Size and price: ask |
+| Pro-Wave 200LM450 | 200 kHz | 20° | not listed | Ø47.5 mm, too wide |
+| Yujie HJ-200KH-P | 200 kHz | 13° | 400 g | Ø27 mm element; housing too heavy |
+| "Cheap Bathymetry" type in the Open Echo list | 200 kHz | not listed | not listed | About €25, > 30 m in water, hard to order |
+| Bare piezo disc, sealed in epoxy by us | 200 kHz | by diameter | ~29 g for Ø22 × 10 mm *(calculated)* | Cheapest, but needs experiments |
+| 40 or 50 + 200 kHz types | dual | 5–9° at 200 kHz | 750–1200 g with cable, or Ø65 mm | Boat size, too big |
+
+Benchmark: Deeper PRO+ is 65 mm, 100 g, 290 kHz at 15° plus 90 kHz at 55°, 0.5–80 m.
+
+Dual band also costs board parts: the filter capacitors must be switched between bands. The spare S1 footprints allow a different single band, not switching.
+
+**No soldering at home** (owner, Dec 2026). This applies to the whole sonar board:
+- Transducer, battery and Qi coil plug in through factory-fitted connectors; buy them with matching leads *(connector types still to choose)*.
+- GPS, when added, is a module fitted by JLCPCB.
+- Changing the filter capacitors for a 40 kHz test must not need soldering: fit both sets and select with plug-on jumpers, or skip the 40 kHz test *(open)*.
+- A bare piezo disc needs soldering and potting, so it is a last resort.
+
+### GPIO plan *(proposal)*
+
+| GPIO | 0.5 today | With TUSS4470 | Note |
+|---|---|---|---|
+| 0 | Power latch | Power latch | unchanged |
+| 1 | free | **Battery ADC** | Moves off GPIO5: ADC2 is not reliable on the C3 (F3) |
+| 2 | tied to GPIO8 | **IO2** (burst clock) | Split from GPIO8. 10 kΩ pull-up suits both: strap high, IO2 idles high |
+| 3 | TRIG | **VOUT** (ADC1) | JSN-SR04T removed |
+| 4 | ECHO | DS18B20 | Own pin at last (F2) |
+| 5 | Battery ADC | SPI SDO → MCU | |
+| 6 | LED green | SPI SCLK | |
+| 7 | LED red | SPI SDI ← MCU | |
+| 8 | strap | **SPI NCS** | 10 kΩ pull-up suits both: strap high, chip deselected |
+| 9 | BOOT | BOOT | unchanged |
+| 10 | LED blue | One status LED | RGB LED drops to one colour |
+| 18 / 19 | USB | USB | unchanged |
+| 20 / 21 | free | reserved for GPS | |
+
+Only IO2 is needed for the burst if the chip runs in IO_MODE 3; tie IO1 to a fixed level. OUT3 and OUT4 go to test pads. The boost enable is pulled to 3.3 V, so the boost is on whenever the board is on.
+
+### Added parts (stock at JLCPCB, 21 Dec 2026)
+
+| Part | LCSC | Stock | Type |
+|---|---|---|---|
+| TUSS4470TRTJR, QFN-20 4 × 4 mm | C1855776 | 3,704 | Extended |
+| LM2733XMFX boost, SOT-23-5 | C80169 | 5,493 | Extended |
+| 10 µH 1.3 A shielded inductor | C16218 | 1,412 | Extended |
+| PMEG6010ELR Schottky (boost diode) | C179432 | 2,300 | Extended |
+| 10 µF 50 V X7R 1210 (boost output, VDRV) | C49326815 | 1,734 | Extended |
+| 330 pF 100 V C0G 0805 | C113820 | 70,845 | Extended |
+| Ferrite bead GZ1608D601TF 600 Ω 0603 | C1002 | 766,907 | Basic |
+| 22 kΩ / 3.3 nF / 22 nF 0603 | C31850 / C1613 / C21122 | > 400k | Basic |
+| 200 Ω 1206, 374 kΩ 0603 | C25361 / C25815 | 216k / 3,525 | Extended |
+
+Removed from 0.5: JSN-SR04T connector CN2 (pads only on 0.5), LEDs D6 and D7 with R21 and R23. D3 moves from GPIO7 to GPIO10.
+
+Only the parts marked Extended carry JLCPCB's per-part fee; swap them for Basic parts where one exists, as was done on 0.5.
+
+**Space:** on the Open Echo board the TUSS4470 part spans about 13 × 14 mm and the boost about 11 × 10 mm. The CN2 corner and the centre of 0.5 give part of that; the rest needs moving parts or using the bottom side *(estimate, check in KiCad)*.
+
+### Firmware needs
+
+- Sample VOUT with the C3's DMA ADC at up to 83,333 samples/s: 12 µs per sample, about 0.9 cm of water.
+- MicroPython 1.20 has no driver for this. Decided Dec 2026: Rust with `esp-idf-hal` / `esp-idf-svc` (`AdcContDriver`).
+- Read the battery between pings, because it shares ADC1.
+- Sending the echo to the app extends the JSON contract: firmware, Android and cloud change together.
+
+### Before the PCB is ordered
+
+1. Transducer chosen: frequency, diameter, weight, capacitance, maximum voltage.
+2. **Licence:** the Open Echo repo has no licence file, so its files can't be assumed free to copy. Ask the author, or draw the circuit fresh from TI's TUSS4470 datasheet.
+3. Test pads for VPWR, VDRV, VOUT, VDD, IO2, OUT3 and OUT4.
+4. ERC and DRC clean.
 
 ### Power budget (estimate, nothing measured)
 
 | Load | Average current at 3.3 V |
 |---|---|
 | ESP32-C3 as Wi-Fi AP, one client streaming | 80–100 mA *(guess from typical C3 figures)* |
-| PGA460 + transformer bursts, ~10 Hz | 5–15 mA *(guess)* |
-| SAM-M10Q tracking | ~10 mA *(guess)* |
-| LEDs, regulators, losses | ~10 mA |
-| **Total** | **~110–135 mA → 8 h ≈ 1100 mAh** |
+| TUSS4470 + boost + bursts, ~10 Hz | 15–40 mA *(guess)* |
+| SAM-M10Q tracking (later) | ~10 mA *(datasheet: 7.5–10 mA)* |
+| LED, regulators, losses | ~10 mA |
+| **Total** | **~115–160 mA** |
 
-So a single **1200 mAh LiPo pouch** (~22 g) would meet H3 with a small margin, versus ~90 g for the old 2 × 18650. Measure the real current on hardcore-sonar 0.4 before choosing the cell.
+Eight hours needs roughly 1000–1400 mAh at the cell. Measure the real current on 0.4 or 0.5 before choosing it.
 
-### Proposed block diagram
+### Block diagram
 
 ```
-Qi coil ─► BQ51050B ─► 1-cell LiPo ─► power switch (touch + water wake + GPIO hold)
-                                           │
-                     ┌─────────────────────┼─────────────────────┐
-                     ▼                     ▼                     ▼
-               TPS63001 3.3 V       boost to 6–12 V         battery ADC ÷2
-               │      │             (PGA460 VPWR)           (ADC1 pin)
-        ESP32-C3   SAM-M10Q               │
-        (UART1) ◄──────────────────► PGA460 ─► T1 750317161 ─► MA58MF14-7N
+Qi coil ─► BQ51050B ─► 1-cell LiPo ─► power switch (touch + GPIO hold) ─► +PWR
+                                                                           │
+              ┌──────────────────────────────┬─────────────────────────────┤
+              ▼                              ▼                             ▼
+        TPS63001 3.3 V               LM2733X boost 22 V            battery ADC ÷2 (GPIO1)
+         │         │ ferrite                 │ VPWR
+     ESP32-C3      └────────► VDD ─► TUSS4470 ◄┘
+         │  SPI + IO2 ──────────────►  │   │ OUTA / OUTB
+         └◄── VOUT (ADC, GPIO3) ───────┘   └──► 200 kHz transducer
 ```
-
-Changes from the 0.4 baseline:
-1. **A boost rail for the PGA460.** PGA460 VPWR needs 6 V or more *(TI datasheet: 6–28 V, to verify)*, so it cannot run from the 3.0–4.2 V cell directly.
-2. **GPS wired** to UART0 with backup supply, antenna area kept clear of copper.
-3. **Battery ADC on an ADC1 pin** (GPIO0–4); see §8.
-4. A **GND pin** in the PGA460 ↔ MCU connector, or put the PGA460 on the main board.
-5. Optional water-wake input OR-ed into the existing "touch" node.
 
 ---
 
@@ -284,3 +281,7 @@ From reading the schematics; none are tested on hardware.
 | F6 | PGA460 VPWR fed through a 1N4148-class diode (D1) | PGA-460 | Drops ~0.7 V and limits current; check against burst current |
 | F7 | PGA460 DECPL and TEST pins left open | PGA-460 | Compare with TI's reference schematic *(to verify)* |
 | F8 | R3 / C1 (3.9 kΩ / 3.9 nF) tuning not matched to the MA58MF14-7N capacitance yet *(to verify)* | PGA-460 | Wrong tuning gives weak or ringing echoes, a likely reason for "no depth in water" *(guess)* |
+| F9 | 7 copper tracks run 0.16 mm from the board edge (KiCad DRC) | 0.4 | Below the usual 0.3 mm fab recommendation; risk of exposed copper when the board is milled out |
+| F10 | RGB LED D3 pads have a 0.06 mm annular ring (KiCad DRC) | 0.4 (gone in 0.5) | Below JLCPCB's minimum; drill can break out of the pad |
+| F11 | U7 AUIRF7343Q uses only one of the two drain pins per FET (pins 5 and 7 are unconnected) | 0.4 (gone in 0.5) | Works, since both pins are tied inside the package, but halves the current path. Connect both on the next board |
+
