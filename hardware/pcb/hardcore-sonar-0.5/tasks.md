@@ -10,21 +10,33 @@
 - [x] Gerber, BOM and CPL exported in `jlcpcb/` (before GPS, now out of date)
 - [x] GPS (ATGM336H-6N-74) and C2 = 100 nF in the schematic
 - [x] L1 replaced with a stronger coil (FNR4020S2R2MT) in the schematic
+- [x] U3 replaced with the cheaper TPS63000, plus R33, R34 and C28, in the schematic
 
 ## Before ordering
 
-- [ ] Place and route the GPS parts, and update C2 and L1 (new, larger pads) on the PCB; print `GPS` and `WIFI` next to the antenna sockets
+- [ ] Place and route the GPS parts, and update C2, L1 (new, larger pads) and U3 on the PCB, with R33, R34 and C28 right next to U3; print `GPS` and `WIFI` next to the antenna sockets
 - [ ] DRC again, then export new Gerber, BOM, CPL and `pcb-render.png`
-- [ ] Upload `jlcpcb/` files and check every part's rotation and the LED polarity in JLCPCB's placement preview
+- [ ] Upload `jlcpcb/` files and check every part's rotation and the LED polarity in JLCPCB's placement preview; check U1 and J1 with extra care
 - [ ] Check the quote: 7 Extended parts, about $21 fee per order
+- [ ] Choose and order an active GPS antenna: about 18 × 18 mm, 3.3 V, U.FL / IPEX-1 / MHF I plug
 
 ## After the boards arrive
 
+- [ ] **First:** measure the 3.3 V rail; expect 3.2–3.45 V. Then with Wi-Fi on, at 3.0 V and 4.2 V battery input and on USB: it must stay within 3.0–3.6 V and the ESP32 must not restart
 - [ ] Solder battery, Qi coil and JSN-SR04T wires
 - [ ] Flash the current firmware and check touch wake, power latch, LEDs and battery ADC
 - [ ] Test Qi charging (C24/C14 and R26/R29 values changed slightly)
 - [ ] Measure current draw (needed for the battery choice in §7)
 - [ ] Depth test in water
+
+### GPS
+
+- [ ] Supply at U1 pin 8: 3.2–3.45 V, ripple below 50 mV with Wi-Fi on
+- [ ] Serial at 115200 baud: valid messages every second, also after 10 restarts
+- [ ] Outdoors, 5 cold starts: position within 60 s each time
+- [ ] Antenna unplugged, then shorted: GPS reports `ANTENNA OPEN`, then `ANTENNA SHORT`, and the float keeps running
+- [ ] GPS current: compare with the 52 mA estimate; zero when the float is off
+- [ ] 30 minutes outdoors with the app: depth still arrives about 5 times per second
 
 ## Optional
 

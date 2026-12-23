@@ -13,6 +13,8 @@ Only the parts that are new in 0.5. For everything else, see the [0.4 datasheets
 | `FNR4020S2R2MT.pdf` | L1 | cjiang FNR4020S2R2MT (C167825), FNR series; the table lists it as `FNR4020S2R2NT` (±30 %) | file dated Mar 2019 | [LCSC copy](https://datasheet.lcsc.com/datasheet/pdf/a0b12ba9dfe6b9e66b6bb852b7c71c03.pdf) |
 | `GZ1608D601TF.pdf` | FB1 | Sunlord GZ1608D601TF (C1002), GZ series | 19 Jun 2024 | [JLCPCB copy](https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8579709915071365120) |
 
+U3 TPS63000DRCR (C24966) has no file here: the 0.4 file `TPS63001.pdf` (TI SLVS520C) covers TPS63000, TPS63001 and TPS63002.
+
 Do not use these 0.4 datasheets for 0.5, because the parts are gone or not fitted:
 
 | 0.4 part | In 0.5 |

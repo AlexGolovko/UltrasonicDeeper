@@ -39,7 +39,7 @@ The board keeps the power and Wi-Fi parts of hardcore-sonar 0.5 and adds a 22 V 
 flowchart TD
     QI["Qi charger<br>BQ51050B, coil plugs in"] --> BAT["1-cell battery<br>3.0 to 4.2 V, plugs in"]
     BAT --> SW["Power switch<br>touch, GPIO0 holds it on"]
-    SW --> V33["3.3 V supply<br>TPS63001"]
+    SW --> V33["3.3 V supply<br>TPS63000"]
     SW --> BOOST["NEW: 22 V boost<br>LM2733X"]
     V33 --> ESP["ESP32-C3"]
     V33 -->|ferrite bead| TUSS["NEW: TUSS4470"]

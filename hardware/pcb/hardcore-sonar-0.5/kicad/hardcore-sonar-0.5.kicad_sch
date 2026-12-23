@@ -10964,7 +10964,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "TPS63001DRCR"
+		(symbol "TPS63000DRCR"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -10978,7 +10978,7 @@
 					(justify left top)
 				)
 			)
-			(property "Value" "TPS63001DRCR"
+			(property "Value" "TPS63000DRCR"
 				(at -1.4986 15.2781 0)
 				(effects
 					(font
@@ -10997,7 +10997,7 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" "https://lcsc.com/eda_search?q=C28060&%26type=1&ref=editor"
+			(property "Datasheet" "https://lcsc.com/eda_search?q=C24966&%26type=1&ref=editor"
 				(at 0 0 0)
 				(effects
 					(font
@@ -11015,7 +11015,7 @@
 					(hide yes)
 				)
 			)
-			(property "Manufacturer Part" "TPS63001DRCR"
+			(property "Manufacturer Part" "TPS63000DRCR"
 				(at 0 0 0)
 				(effects
 					(font
@@ -11033,7 +11033,7 @@
 					(hide yes)
 				)
 			)
-			(property "Supplier Part" "C28060"
+			(property "Supplier Part" "C24966"
 				(at 0 0 0)
 				(effects
 					(font
@@ -11051,7 +11051,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "TPS63001DRCR_0_0"
+			(symbol "TPS63000DRCR_0_0"
 				(rectangle
 					(start -10.16 12.7)
 					(end 10.16 -12.7)
@@ -15462,12 +15462,6 @@
 		(uuid "84dae5b8-a053-410e-8a7d-00f0c9332593")
 	)
 	(junction
-		(at 121.92 35.56)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "852c83ad-0288-42c3-85cd-e59d1efb90ac")
-	)
-	(junction
 		(at 234.95 63.5)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -17728,16 +17722,6 @@
 			(type default)
 		)
 		(uuid "e047d2f9-e51d-48ac-bfa0-86458be6aaf2")
-	)
-	(wire
-		(pts
-			(xy 121.92 40.64) (xy 121.92 35.56)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e0bcf2bb-b58c-4e5c-92e7-5e01b03e34a5")
 	)
 	(wire
 		(pts
@@ -24109,7 +24093,7 @@
 		)
 	)
 	(symbol
-		(lib_id "TPS63001DRCR")
+		(lib_id "TPS63000DRCR")
 		(at 105.41 40.64 0)
 		(unit 0)
 		(exclude_from_sim no)
@@ -24127,7 +24111,7 @@
 				(justify left top)
 			)
 		)
-		(property "Value" "TPS63001DRCR"
+		(property "Value" "TPS63000DRCR"
 			(at 103.9114 25.3619 0)
 			(effects
 				(font
@@ -24146,7 +24130,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C28060"
+		(property "LCSC" "C24966"
 			(at 105.41 40.64 0)
 			(effects
 				(font
@@ -24155,7 +24139,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/eda_search?q=C28060&%26type=1&ref=editor"
+		(property "Datasheet" "https://lcsc.com/eda_search?q=C24966&%26type=1&ref=editor"
 			(at 105.41 40.64 0)
 			(effects
 				(font
@@ -24173,7 +24157,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer Part" "TPS63001DRCR"
+		(property "Manufacturer Part" "TPS63000DRCR"
 			(at 105.41 40.64 0)
 			(effects
 				(font
@@ -24191,7 +24175,7 @@
 				(hide yes)
 			)
 		)
-		(property "Supplier Part" "C28060"
+		(property "Supplier Part" "C24966"
 			(at 105.41 40.64 0)
 			(effects
 				(font
@@ -29737,5 +29721,384 @@
 			(justify left top)
 		)
 		(uuid "386108d6-404f-5f95-9763-7bc070e7fb10")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 152.4 39.37 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "2a52c101-5ca2-549c-9df5-ef6c1dd7cc97")
+		(property "Reference" "R33"
+			(at 154.43 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "220k"
+			(at 154.43 40.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 152.4 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22961"
+			(at 152.4 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "With R34 sets U3 output: 0.5 V x (1 + 220k/39k) = 3.32 V"
+			(at 152.4 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "8b138f87-4e2c-5b76-bbb8-5989bb58b630")
+		)
+		(pin "2"
+			(uuid "02ae45dc-77cf-573d-904f-7c418833b787")
+		)
+		(instances
+			(project ""
+				(path "/c7328411-bc09-4b18-a939-5a385331de3b"
+					(reference "R33")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 152.4 46.99 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9983d831-19b8-5682-b601-5ae80e8932f8")
+		(property "Reference" "R34"
+			(at 154.43 45.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "39k"
+			(at 154.43 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 152.4 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C23153"
+			(at 152.4 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "With R33 sets U3 output: 0.5 V x (1 + 220k/39k) = 3.32 V"
+			(at 152.4 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "42296215-99cb-5b53-8050-358bf092db99")
+		)
+		(pin "2"
+			(uuid "55fb0b3c-1079-5fe5-8be7-b869c0ef4c26")
+		)
+		(instances
+			(project ""
+				(path "/c7328411-bc09-4b18-a939-5a385331de3b"
+					(reference "R34")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 162.56 39.37 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "962f8110-6f67-58ff-bcfb-b93782bd8b16")
+		(property "Reference" "C28"
+			(at 165.1 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10pF"
+			(at 165.1 40.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 162.56 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C1634"
+			(at 162.56 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 162.56 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Feed-forward capacitor for U3 (C = 2.2 us / R33)"
+			(at 162.56 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "42f68187-c2a0-5a1a-907b-057d8e83c033")
+		)
+		(pin "2"
+			(uuid "8733a506-1be0-56b4-93d2-1bc2bfa388b5")
+		)
+		(instances
+			(project ""
+				(path "/c7328411-bc09-4b18-a939-5a385331de3b"
+					(reference "C28")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "GND")
+		(at 152.4 50.8 0)
+		(unit 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9dde110b-c089-5864-b83c-e444c8d9a0d0")
+		(property "Reference" "#PWR?"
+			(at 152.4 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 149.098 57.404 0)
+			(effects
+				(font
+					(face "Times New Roman")
+					(size 2.1717 2.1717)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Footprint" ""
+			(at 152.4 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name 'GND'"
+			(at 152.4 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "0b2c0977-e435-5d2c-aece-4926aebf8127")
+		)
+		(instances
+			(project ""
+				(path "/c7328411-bc09-4b18-a939-5a385331de3b"
+					(reference "#PWR?")
+					(unit 0)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 144.78 35.56) (xy 152.4 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b3034669-620f-594c-88c3-68e60c99fa83")
+	)
+	(wire
+		(pts
+			(xy 152.4 35.56) (xy 162.56 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3795f4a6-149b-54fd-8a66-2b8fcb42d469")
+	)
+	(wire
+		(pts
+			(xy 147.32 43.18) (xy 152.4 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d325dcda-4b37-5f4a-9768-1e9090dae8bd")
+	)
+	(wire
+		(pts
+			(xy 152.4 43.18) (xy 162.56 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "706b81c9-7eee-5f5a-98c3-2052e8894392")
+	)
+	(junction
+		(at 144.78 35.56)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "291f3932-2dc1-50df-88c7-d854c38cacd4")
+	)
+	(junction
+		(at 152.4 35.56)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5569dc92-6fe1-5b86-b948-4a8b95fb3d6d")
+	)
+	(junction
+		(at 152.4 43.18)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "bf0e8f12-4e6a-5ab6-b0f8-98e96d7137e5")
+	)
+	(label "VFB"
+		(at 121.92 40.64 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e815be33-2ff2-53d4-8bc2-1682d846f41f")
+	)
+	(label "VFB"
+		(at 147.32 43.18 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c6804715-867b-57bd-8942-13e7eba4b17b")
 	)
 )

@@ -148,7 +148,7 @@ The next sonar board is `hardcore-sonar` 0.5 with a TI **TUSS4470** sonar front 
 | S2 | **Boost `+PWR` to about 22 V, not 34 V.** LM2733X (C80169), R4 374 kΩ, R7 22 kΩ → 22.1 V | From a 3.0 V cell, 34 V needs about 91 % duty cycle; the LM2733X only guarantees 87 %. 22 V needs about 87 %. Open Echo's > 50 m tests ran at 15–20 V |
 | S3 | **Use the TUSS4470's internal VDRV regulator (5–20 V).** Leave out Open Echo's J2 / R5 / D1 path, and J1 / J8 | VPWR must stay above VDRV + 0.3 V; drive voltage is then set in software. The chip forgets it at power-off, so the firmware stores the value in ESP32 flash and writes register 0x16 (VDRV_CTRL, 5 V + n) at every start |
 | S4 | VDRV reservoir 10 µF 50 V; VPWR 1 µF + 100 nF close to the pin | Burst energy |
-| S5 | **VDD = 3.3 V through a ferrite bead** (600 Ω at 100 MHz, 0603, C1002) with filter capacitors 1 µF + 100 nF + 10 nF at the pin (owner, Dec 2026) | VDD range is 3.1–5.5 V. TI recommends an LDO and says a noisy VDD raises the noise floor. Our 3.3 V comes from a switching TPS63001, and the cell is too low to feed a 3.3 V LDO |
+| S5 | **VDD = 3.3 V through a ferrite bead** (600 Ω at 100 MHz, 0603, C1002) with filter capacitors 1 µF + 100 nF + 10 nF at the pin (owner, Dec 2026) | VDD range is 3.1–5.5 V. TI recommends an LDO and says a noisy VDD raises the noise floor. Our 3.3 V comes from a switching TPS63000, and the cell is too low to feed a 3.3 V LDO |
 | S6 | **VOUT → 10 kΩ / 33 kΩ divider → an ADC1 pin** *(proposal)* | VOUT swings to 3.3 V, the C3's ADC measures to 2.5 V. ADC1 is GPIO0–4 only |
 | S7 | INP from OUTA through 200 Ω + 330 pF **100 V** C0G (C113820; Open Echo's own C54916693 was not found at JLCPCB) | Sees the full transmit voltage |
 | S8 | Transducer connector: SIG+, SIG−, SHIELD. Replaces CN2 | Up to 40 V peak-to-peak across it; both signal wires are driven, neither is ground |
@@ -259,7 +259,7 @@ Qi coil ─► BQ51050B ─► 1-cell LiPo ─► power switch (touch + GPIO hol
                                                                            │
               ┌──────────────────────────────┬─────────────────────────────┤
               ▼                              ▼                             ▼
-        TPS63001 3.3 V               LM2733X boost 22 V            battery ADC ÷2 (GPIO1)
+        TPS63000 3.3 V               LM2733X boost 22 V            battery ADC ÷2 (GPIO1)
          │         │ ferrite                 │ VPWR
      ESP32-C3      └────────► VDD ─► TUSS4470 ◄┘
          │  SPI + IO2 ──────────────►  │   │ OUTA / OUTB

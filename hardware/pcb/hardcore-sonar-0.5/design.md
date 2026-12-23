@@ -2,7 +2,7 @@
 
 The [0.4](../hardcore-sonar-0.4/design.md) circuit with GPS added and with parts JLCPCB can place from stock. KiCad 9 project and `schematic.pdf` in [`kicad/`](kicad/); order files in [`jlcpcb/`](jlcpcb/) (`gerber-jlcpcb.zip`, `bom-jlcpcb.csv`, `cpl-jlcpcb.csv`); `pcb-render.png` for a quick look.
 
-> **Do not order yet.** GPS (with its L2 coil), the new C2 value and the new L1 coil are only in the schematic. The PCB, `jlcpcb/` and `pcb-render.png` still show the board without them, and are out of date until the layout is done and the files are exported again.
+> **Do not order yet.** GPS (with its L2 coil), the new C2 value, the new L1 coil and the cheaper U3 with its three small parts are only in the schematic. The PCB, `jlcpcb/` and `pcb-render.png` still show the board without them, and are out of date until the layout is done and the files are exported again.
 
 Goal and status: [proposal.md](proposal.md), [tasks.md](tasks.md).
 
@@ -28,10 +28,24 @@ Datasheets of the parts new in 0.5: [`datasheets/`](datasheets/README.md). All o
 | IRLML2244-VB → AO3401A | Q6, same SOT-23 pinout, C15127 (Basic) |
 | Red LEDs CH1, CH2 → 0603 | KT-0603R, C2286 (Basic) |
 | Headers BAT, QI, BOOT, RESET, H1 | Not fitted (DNP): solder pads for battery, coil and USB wires |
-| L1 CMP321609UD2R2MT → FNR4020S2R2MT | C167825, 4 × 4 × 2 mm instead of 3.2 × 1.6 mm, so its pads change. The old datasheet gives no saturation current; this coil saturates at 3.4 A worst case, above the TPS63001 limit of 1.6–2.0 A |
+| L1 CMP321609UD2R2MT → FNR4020S2R2MT | C167825, 4 × 4 × 2 mm instead of 3.2 × 1.6 mm, so its pads change. The old datasheet gives no saturation current; this coil saturates at 3.4 A worst case, above U3's limit of 1.6–2.0 A |
+| U3 TPS63001 → TPS63000 + R33, R34, C28 | C24966, $0.83 instead of $1.62. Same chip and package, but the voltage is set outside. See [3.3 V supply](#33-v-supply) |
 | U1 SAM-M10Q → ATGM336H-6N-74 | C5804601. The old module was drawn but never wired. See [GPS](#gps) |
-| C2 100 pF → 100 nF | C14663 (Basic), on the TPS63001 VINA pin, the value TI lists. Less noise on the 3.3 V rail that now also feeds GPS |
+| C2 100 pF → 100 nF | C14663 (Basic), on U3's VINA pin, the value TI lists. Less noise on the 3.3 V rail that now also feeds GPS |
 | Routing | Tracks re-attached to the smaller pads with short stubs; GPIO18 and +PWR moved away from the board edge (F9) |
+
+## 3.3 V supply
+
+U3 (TPS63000) makes 3.3 V from the battery or USB. TPS63001 has the voltage-setting resistors inside; TPS63000 needs them on the board, and costs half as much.
+
+| Ref | Part | LCSC | Job |
+|---|---|---|---|
+| R33, R34 | 220 kΩ, 39 kΩ, 1 % | C22961, C23153 | Set the voltage: 0.5 V × (1 + 220 / 39) = 3.32 V |
+| C28 | 10 pF | C1634 | Helps U3 react to sudden load changes, such as Wi-Fi bursts. Value from TI's formula, 2.2 µs / R33 |
+
+- **Accuracy:** about 3.20–3.45 V at worst *(calculated from the part tolerances, not measured)*. The ESP32 needs 3.0–3.6 V, GPS 2.7–3.6 V.
+- **Fees:** all three parts are free, and 220 kΩ and 10 pF are already used elsewhere on the board.
+- **For the layout:** keep R33, R34 and C28 right next to U3's pins 9 and 10, away from L1. Noise there ends up on the 3.3 V rail.
 
 ## GPS
 
@@ -63,7 +77,7 @@ Parts that still carry the JLCPCB Extended fee (7, about $21 per order), because
 | Part | Why no free alternative |
 |---|---|
 | U2 ESP32-C3-WROOM-02U-N4 (C2926676) | No ESP32 of any size is Basic or Preferred. The smaller ESP32-C3-MINI-1U-N4 (C2911374, 13.2 × 12.5 mm, U.FL, all GPIOs) also pays the fee |
-| U3 TPS63001 (C28060) + L1 2.2 µH (C167825) | Free inductors are signal types (≤ 50 mA); free regulators cannot give 3.3 V at ~350 mA Wi-Fi peaks from a 3.0–4.2 V cell |
+| U3 TPS63000 (C24966) + L1 2.2 µH (C167825) | Free inductors are signal types (≤ 50 mA); free regulators cannot give 3.3 V at ~350 mA Wi-Fi peaks from a 3.0–4.2 V cell |
 | U5 TTP233H (C2890349) | Only free alternative is a push button, which does not suit a sealed float |
 | U8 BQ51050B (C133307) | No Qi receiver is free |
 | U1 ATGM336H-6N-74 (C5804601), J1 (C88374) | GPS module and its antenna socket. No GPS module or RF socket is free |
@@ -72,7 +86,7 @@ Parts that still carry the JLCPCB Extended fee (7, about $21 per order), because
 
 The PCB checks below are for the board **without GPS** and must be repeated after the layout.
 
-DRC 0 errors and 0 unconnected with JLCPCB-style rules (0.127 mm clearance and track, 0.2 mm to edge). Apart from GPS, C2 and L1, schematic and PCB match (only net names differ; the schematic shows Q7's emitter as unconnected, a leftover of the EasyEDA import, while the PCB connects it to VBAT). Check part rotations and the LED polarity in JLCPCB's placement preview before paying.
+DRC 0 errors and 0 unconnected with JLCPCB-style rules (0.127 mm clearance and track, 0.2 mm to edge). Apart from GPS, C2, L1 and U3 with R33, R34 and C28, schematic and PCB match (only net names differ; the schematic shows Q7's emitter as unconnected, a leftover of the EasyEDA import, while the PCB connects it to VBAT). Check part rotations and the LED polarity in JLCPCB's placement preview before paying.
 
 ## Firmware
 
