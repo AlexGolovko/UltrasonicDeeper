@@ -15653,6 +15653,52 @@
 		(color 0 0 0 0)
 		(uuid "fe4342b5-e678-4b05-9abc-9c0d5209085b")
 	)
+	(junction
+		(at 54.61 226.06)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "4f4850ec-15f4-43e6-828e-1f0a249359b4")
+	)
+	(wire
+		(pts
+			(xy 45.72 226.06) (xy 54.61 226.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "06c95ed8-425a-421b-be6b-1d7dc5aca777")
+	)
+	(wire
+		(pts
+			(xy 54.61 226.06) (xy 60.96 226.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "98c34327-f6f4-40b7-8062-b258d3d3e410")
+	)
+	(wire
+		(pts
+			(xy 54.61 226.06) (xy 54.61 227.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c3b0eb54-99e9-4ba0-81d6-6676066a99d6")
+	)
+	(wire
+		(pts
+			(xy 54.61 234.95) (xy 54.61 238.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f0933510-b330-437e-9fc9-4837d78dc6e2")
+	)
 	(wire
 		(pts
 			(xy 60.96 152.4) (xy 60.96 149.86)
@@ -18033,9 +18079,9 @@
 			)
 		)
 	)
-	(global_label "GPIO5"
+	(global_label "GPIO1"
 		(shape input)
-		(at 45.72 226.06 0)
+		(at 60.96 226.06 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -18044,7 +18090,7 @@
 		)
 		(uuid "081f9b61-e228-416e-abe2-80d7ed65ccc3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 45.72 226.06 0)
+			(at 60.96 226.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -30013,6 +30059,151 @@
 		)
 		(pin "1"
 			(uuid "0b2c0977-e435-5d2c-aece-4926aebf8127")
+		)
+		(instances
+			(project ""
+				(path "/c7328411-bc09-4b18-a939-5a385331de3b"
+					(reference "#PWR?")
+					(unit 0)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 54.61 231.14 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e1f8f87b-8540-476a-9a00-3d3751951cf6")
+		(property "Reference" "C29"
+			(at 57.15 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 57.15 232.41 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 54.61 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C14663"
+			(at 54.61 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 54.61 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Steadies the battery voltage reading on GPIO1"
+			(at 54.61 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "cc9cb6b0-9fb0-487e-80a6-1b99b8a9029c")
+		)
+		(pin "2"
+			(uuid "4cf226fc-5dda-4048-8c69-2bf5c13943ec")
+		)
+		(instances
+			(project ""
+				(path "/c7328411-bc09-4b18-a939-5a385331de3b"
+					(reference "C29")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "GND")
+		(at 54.61 238.76 0)
+		(unit 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "46d5a3fe-654c-448f-ac72-59c4a3970822")
+		(property "Reference" "#PWR?"
+			(at 54.61 238.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 51.308 245.364 0)
+			(effects
+				(font
+					(face "Times New Roman")
+					(size 2.1717 2.1717)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Footprint" ""
+			(at 54.61 238.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 54.61 238.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name 'GND'"
+			(at 54.61 238.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "a4bbf82c-ca35-484e-8ba9-5839871ed738")
 		)
 		(instances
 			(project ""

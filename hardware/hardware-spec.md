@@ -28,7 +28,7 @@ The owner remembers 0.4 as the latest working version, so it is the baseline.
 ## 2. hardcore-sonar 0.4 and 0.5
 
 - **0.4** ([details](pcb/hardcore-sonar-0.4/proposal.md)): the last working float board (Apr 2024). It has an ESP32-C3-WROOM-02U, a JSN-SR04T, Qi charging and touch wake, was hand-soldered and worked in water, and is the baseline for every new board.
-- **0.5** ([details](pcb/hardcore-sonar-0.5/proposal.md)): the same circuit with 0603 and free JLCPCB parts, so JLCPCB can assemble it, plus an ATGM336H-6N-74 GPS module (7 fee parts in total). Still a draft: GPS is in the schematic only, and the PCB and order files must be updated before ordering.
+- **0.5** ([details](pcb/hardcore-sonar-0.5/proposal.md)): the same circuit with 0603 and free JLCPCB parts, so JLCPCB can assemble it, plus an ATGM336H-6N-74 GPS module (7 fee parts in total). The battery is measured on GPIO1 instead of GPIO5. Still a draft: GPS and the battery change are in the schematic only, and the PCB and order files must be updated before ordering.
 
 ---
 
@@ -39,7 +39,7 @@ The owner remembers 0.4 as the latest working version, so it is the baseline.
 | Function | Firmware GPIO | hardcore-sonar 0.4 | Note |
 |---|---|---|---|
 | TRIG / ECHO | 3 / 4 | 3 / 4 ✅ | |
-| Battery ADC | 5 | 5 ✅ | ÷2 divider, factor 0.9237 |
+| Battery ADC | 5 | 5 ✅ | ÷2 divider, factor 0.9237. The 0.5 schematic uses GPIO1 instead (F3) |
 | LED blue / green / red | 10 / 6 / 7 | 10 / 6 / 7 ✅ | |
 | Power latch `D0` | 0 | 0 ✅ | |
 | DS18B20 OneWire | 0 | — ❌ | **Same pin as the latch**, and 0.4 has no DS18B20. Expect `temperature: -273` |
@@ -191,11 +191,11 @@ Dual band also costs board parts: the filter capacitors must be switched between
 | GPIO | 0.5 today | With TUSS4470 | Note |
 |---|---|---|---|
 | 0 | Power latch | Power latch | unchanged |
-| 1 | free | **Battery ADC** | Moves off GPIO5: ADC2 is not reliable on the C3 (F3) |
+| 1 | Battery ADC (schematic only) | Battery ADC | Moved off GPIO5: ADC2 is not reliable on the C3 (F3) |
 | 2 | tied to GPIO8 | **IO2** (burst clock) | Split from GPIO8. 10 kΩ pull-up suits both: strap high, IO2 idles high |
 | 3 | TRIG | **VOUT** (ADC1) | JSN-SR04T removed |
 | 4 | ECHO | DS18B20 | Own pin at last (F2) |
-| 5 | Battery ADC | SPI SDO → MCU | |
+| 5 | free | SPI SDO → MCU | |
 | 6 | LED green | SPI SCLK | |
 | 7 | LED red | SPI SDI ← MCU | |
 | 8 | strap | **SPI NCS** | 10 kΩ pull-up suits both: strap high, chip deselected |
@@ -276,7 +276,7 @@ From reading the schematics; none are tested on hardware.
 |---|---|---|---|
 | F1 | SAM-M10Q is in the schematic with no wires and is missing from the PCB; the built board has no GPS | 0.4 | Solved in the 0.5 schematic with an ATGM336H-6N-74; layout still to do |
 | F2 | DS18B20 data shares GPIO0 with the power latch | firmware vs 0.4 | It works in practice, probably because OneWire low pulses (< 1 ms) are too short to switch the power FET off *(guess)*. Give it its own pin on the next board. Firmware also never reads it: issue [#54](https://github.com/AlexGolovko/UltrasonicDeeper/issues/54) |
-| F3 | Battery ADC is on GPIO5, which is ADC2 on the ESP32-C3. Espressif advises against ADC2 on the C3 *(to verify)* | 0.4, firmware | Possible cause of the battery quirk in issue #48 *(guess)* |
+| F3 | Battery ADC is on GPIO5, which is ADC2 on the ESP32-C3. Espressif no longer supports ADC2 on the C3, because its results are unstable (ESP-IDF docs). Moved to GPIO1 in the 0.5 schematic; 0.5 layout and firmware still to do | 0.4, firmware | Possible cause of the battery quirk in issue #48 *(guess)* |
 | F4 | GPIO2 and GPIO8 share one net and one 10 kΩ pull-up | 0.4 | Fine as straps, but neither pin can be used on its own |
 | F5 | PGA460 MCU connector has no GND | PGA-460 | Bench UART faults if grounds are separate |
 | F6 | PGA460 VPWR fed through a 1N4148-class diode (D1) | PGA-460 | Drops ~0.7 V and limits current; check against burst current |

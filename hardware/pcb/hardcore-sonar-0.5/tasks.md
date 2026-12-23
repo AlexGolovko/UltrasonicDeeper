@@ -11,10 +11,11 @@
 - [x] GPS (ATGM336H-6N-74) and C2 = 100 nF in the schematic
 - [x] L1 replaced with a stronger coil (FNR4020S2R2MT) in the schematic
 - [x] U3 replaced with the cheaper TPS63000, plus R33, R34 and C28, in the schematic
+- [x] Battery divider moved from GPIO5 to GPIO1, plus C29, in the schematic
 
 ## Before ordering
 
-- [ ] Place and route the GPS parts, and update C2, L1 (new, larger pads) and U3 on the PCB, with R33, R34 and C28 right next to U3; print `GPS` and `WIFI` next to the antenna sockets
+- [ ] Place and route the GPS parts, and update C2, L1 (new, larger pads) and U3 on the PCB, with R33, R34 and C28 right next to U3; route the battery divider to GPIO1 with C29 next to U2's GPIO1 pin; print `GPS` and `WIFI` next to the antenna sockets
 - [ ] DRC again, then export new Gerber, BOM, CPL and `pcb-render.png`
 - [ ] Upload `jlcpcb/` files and check every part's rotation and the LED polarity in JLCPCB's placement preview; check U1 and J1 with extra care
 - [ ] Check the quote: 7 Extended parts, about $21 fee per order
@@ -24,7 +25,8 @@
 
 - [ ] **First:** measure the 3.3 V rail; expect 3.2–3.45 V. Then with Wi-Fi on, at 3.0 V and 4.2 V battery input and on USB: it must stay within 3.0–3.6 V and the ESP32 must not restart
 - [ ] Solder battery, Qi coil and JSN-SR04T wires
-- [ ] Flash the current firmware and check touch wake, power latch, LEDs and battery ADC
+- [ ] Flash the current firmware and check touch wake, power latch, LEDs
+- [ ] Battery reading, after the firmware reads GPIO1: with Wi-Fi on, within ±0.15 V of a multimeter at 3.0, 3.7 and 4.2 V, with no calibration. On USB, GPIO1 itself is at about 2.5 V
 - [ ] Test Qi charging (C24/C14 and R26/R29 values changed slightly)
 - [ ] Measure current draw (needed for the battery choice in §7)
 - [ ] Depth test in water

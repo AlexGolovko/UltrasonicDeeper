@@ -2,7 +2,7 @@
 
 The [0.4](../hardcore-sonar-0.4/design.md) circuit with GPS added and with parts JLCPCB can place from stock. KiCad 9 project and `schematic.pdf` in [`kicad/`](kicad/); order files in [`jlcpcb/`](jlcpcb/) (`gerber-jlcpcb.zip`, `bom-jlcpcb.csv`, `cpl-jlcpcb.csv`); `pcb-render.png` for a quick look.
 
-> **Do not order yet.** GPS (with its L2 coil), the new C2 value, the new L1 coil and the cheaper U3 with its three small parts are only in the schematic. The PCB, `jlcpcb/` and `pcb-render.png` still show the board without them, and are out of date until the layout is done and the files are exported again.
+> **Do not order yet.** GPS (with its L2 coil), the new C2 value, the new L1 coil, the cheaper U3 with its three small parts, and the battery divider on GPIO1 with C29 are only in the schematic. The PCB, `jlcpcb/` and `pcb-render.png` still show the board without them, and are out of date until the layout is done and the files are exported again.
 
 Goal and status: [proposal.md](proposal.md), [tasks.md](tasks.md).
 
@@ -32,6 +32,7 @@ Datasheets of the parts new in 0.5: [`datasheets/`](datasheets/README.md). All o
 | U3 TPS63001 → TPS63000 + R33, R34, C28 | C24966, $0.83 instead of $1.62. Same chip and package, but the voltage is set outside. See [3.3 V supply](#33-v-supply) |
 | U1 SAM-M10Q → ATGM336H-6N-74 | C5804601. The old module was drawn but never wired. See [GPS](#gps) |
 | C2 100 pF → 100 nF | C14663 (Basic), on U3's VINA pin, the value TI lists. Less noise on the 3.3 V rail that now also feeds GPS |
+| Battery divider R11/R19: GPIO5 → GPIO1, + C29 100 nF | C29 is C14663 (Basic). See [Battery measurement](#battery-measurement) |
 | Routing | Tracks re-attached to the smaller pads with short stubs; GPIO18 and +PWR moved away from the board edge (F9) |
 
 ## 3.3 V supply
@@ -46,6 +47,17 @@ U3 (TPS63000) makes 3.3 V from the battery or USB. TPS63001 has the voltage-sett
 - **Accuracy:** about 3.20–3.45 V at worst *(calculated from the part tolerances, not measured)*. The ESP32 needs 3.0–3.6 V, GPS 2.7–3.6 V.
 - **Fees:** all three parts are free, and 220 kΩ and 10 pF are already used elsewhere on the board.
 - **For the layout:** keep R33, R34 and C28 right next to U3's pins 9 and 10, away from L1. Noise there ends up on the 3.3 V rail.
+
+## Battery measurement
+
+The ESP32-C3 measures the battery itself, on GPIO1. R11 and R19 (220 kΩ each) halve the voltage, and C29 (100 nF) steadies it.
+
+- **Why not GPIO5, as on 0.4:** GPIO5 is on the chip's second ADC, which Espressif no longer supports because its results are unreliable. GPIO1 is on the first ADC, which Espressif calibrates at the factory.
+- **Accuracy:** about ±0.11 V at worst *(calculated from the datasheet and resistor tolerances, not measured)*, with no calibration per board. That is enough for 4–5 battery bars, not for a percentage.
+- **Voltage at the pin:** 2.1 V with a full battery, 2.5 V on USB. Both are safe.
+- **Why no fuel gauge chip:** the MAX17048 is an Extended part (about $3 per order, plus $1.95 each), and bars are enough (owner, Dec 2026).
+- **Fees:** none added. 100 nF is already used elsewhere on the board.
+- **For the layout:** keep C29 right next to U2's GPIO1 pin.
 
 ## GPS
 
@@ -86,8 +98,12 @@ Parts that still carry the JLCPCB Extended fee (7, about $21 per order), because
 
 The PCB checks below are for the board **without GPS** and must be repeated after the layout.
 
-DRC 0 errors and 0 unconnected with JLCPCB-style rules (0.127 mm clearance and track, 0.2 mm to edge). Apart from GPS, C2, L1 and U3 with R33, R34 and C28, schematic and PCB match (only net names differ; the schematic shows Q7's emitter as unconnected, a leftover of the EasyEDA import, while the PCB connects it to VBAT). Check part rotations and the LED polarity in JLCPCB's placement preview before paying.
+DRC 0 errors and 0 unconnected with JLCPCB-style rules (0.127 mm clearance and track, 0.2 mm to edge). Apart from GPS, C2, L1, U3 with R33, R34 and C28, and the battery divider on GPIO1 with C29, schematic and PCB match (only net names differ; the schematic shows Q7's emitter as unconnected, a leftover of the EasyEDA import, while the PCB connects it to VBAT). Check part rotations and the LED polarity in JLCPCB's placement preview before paying.
 
 ## Firmware
 
-No change needed for depth. GPS is not used yet: that needs its own change. The LEDs keep their pins (red GPIO7, green GPIO6, white GPIO10). `pins.py` still calls GPIO10 `BLUE`, which now lights the white LED.
+No change needed for depth.
+
+**The battery reading needs a change:** `battery.py` still reads GPIO5, which is not connected on 0.5, so the reported voltage will be wrong. It must read GPIO1 with the factory-calibrated `ADC.read_uv()`, multiply by 2, and drop the 0.9237 factor. This is a separate change and is not tested yet. XIAO floats keep GPIO5.
+
+GPS is not used yet: that needs its own change. The LEDs keep their pins (red GPIO7, green GPIO6, white GPIO10). `pins.py` still calls GPIO10 `BLUE`, which now lights the white LED.
