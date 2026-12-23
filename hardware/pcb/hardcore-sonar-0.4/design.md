@@ -15,7 +15,7 @@ How the last working float board is built, read from the EasyEDA sources (BOM an
 
 Datasheets of the active parts: [`datasheets/`](datasheets/README.md).
 
-Exported files in this folder: `schematic.json` and `pcb.json` (EasyEDA Standard source, re-importable via File → Open → EasyEDA Source), `bom.csv`, `gerber.zip`, `pcb-render.png`. These are the original 2024 exports: the BOM's LCSC numbers are placeholders, so order from [0.5](../hardcore-sonar-0.5/jlcpcb/), not from these.
+Exported files in this folder: `schematic.json` and `pcb.json` (EasyEDA Standard source, re-importable via File → Open → EasyEDA Source), `bom.csv`, `gerber.zip`, `pcb-render.png`. These are the original 2024 exports: the BOM's LCSC numbers are placeholders, so do not order from these. Use [0.5](../hardcore-sonar-0.5/design.md) once its order files are up to date.
 
 **KiCad version** (converted 18 Dec 2026 with KiCad 9.0.3, the master copy for future work): [`kicad/`](kicad/) holds `hardcore-sonar-0.4.kicad_pro`, `.kicad_sch`, `.kicad_pcb` and `schematic.pdf`. Symbols and footprints are embedded in the files, so no extra libraries are needed. Board rules were set to 0.127 mm clearance and track width (JLCPCB 2-layer) and the copper zones were refilled. Checks after conversion:
 

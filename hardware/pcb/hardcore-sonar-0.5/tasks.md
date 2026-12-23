@@ -6,13 +6,17 @@
 - [x] Passives 1206 → 0603 with correct LCSC numbers
 - [x] Free JLCPCB parts wherever one exists (U7, D3, CN2, Q5/Q7, R26, R29, C24/C14)
 - [x] DRC: 0 errors, 0 unconnected
-- [x] Schematic updated; connections match the PCB
-- [x] Gerber, BOM and CPL exported in `jlcpcb/`
+- [x] Schematic updated; connections matched the PCB (before GPS)
+- [x] Gerber, BOM and CPL exported in `jlcpcb/` (before GPS, now out of date)
+- [x] GPS (ATGM336H-6N-74) and C2 = 100 nF in the schematic
+- [x] L1 replaced with a stronger coil (FNR4020S2R2MT) in the schematic
 
 ## Before ordering
 
+- [ ] Place and route the GPS parts, and update C2 and L1 (new, larger pads) on the PCB; print `GPS` and `WIFI` next to the antenna sockets
+- [ ] DRC again, then export new Gerber, BOM, CPL and `pcb-render.png`
 - [ ] Upload `jlcpcb/` files and check every part's rotation and the LED polarity in JLCPCB's placement preview
-- [ ] Check the quote: 5 Extended parts, about $15 fee per order
+- [ ] Check the quote: 7 Extended parts, about $21 fee per order
 
 ## After the boards arrive
 

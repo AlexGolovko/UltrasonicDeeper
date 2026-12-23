@@ -24,6 +24,16 @@ Every file in this repo is either **tracked** or **gitignored**. `git status` mu
 - Keep it simple. Pick the plainest solution that works.
 - Less code is better. Prefer deleting or reusing code over adding it; no speculative abstractions.
 
+## Rule: cost-efficient components
+
+Boards are assembled by JLCPCB. Each **Extended** part type adds about $3 per order (not per board), often more than the part itself. **Basic** and **Preferred Extended** parts have no fee.
+
+- Order of choice: a part already on the board, then Basic or Preferred, then Extended.
+- A nearby value or another package is fine if the circuit still works. Check the datasheet, not only the title.
+- Use Extended only when no free part does the job. Write the reason and the new fee total in the board's `design.md`.
+- Compare total order cost: part price × boards + fees. Check type, price and stock on JLCPCB at the time, not from memory.
+- Never trade away safety (battery, charging) or JLCPCB assembly to save a fee. Ask the owner before dropping a feature or battery life.
+
 ## Architecture (big picture)
 
 The float is a dumb sensor that only pushes. The phone does GPS, storage, maps and UI. The cloud (trip sync) is WIP and runs on localhost only.

@@ -1,6 +1,10 @@
 # hardcore-sonar 0.5: design
 
-The [0.4](../hardcore-sonar-0.4/design.md) circuit, unchanged in function, with parts JLCPCB can place from stock. KiCad 9 project and `schematic.pdf` in [`kicad/`](kicad/); order files in [`jlcpcb/`](jlcpcb/) (`gerber-jlcpcb.zip`, `bom-jlcpcb.csv`, `cpl-jlcpcb.csv`); `pcb-render.png` for a quick look. Goal and status: [proposal.md](proposal.md), [tasks.md](tasks.md).
+The [0.4](../hardcore-sonar-0.4/design.md) circuit with GPS added and with parts JLCPCB can place from stock. KiCad 9 project and `schematic.pdf` in [`kicad/`](kicad/); order files in [`jlcpcb/`](jlcpcb/) (`gerber-jlcpcb.zip`, `bom-jlcpcb.csv`, `cpl-jlcpcb.csv`); `pcb-render.png` for a quick look.
+
+> **Do not order yet.** GPS (with its L2 coil), the new C2 value and the new L1 coil are only in the schematic. The PCB, `jlcpcb/` and `pcb-render.png` still show the board without them, and are out of date until the layout is done and the files are exported again.
+
+Goal and status: [proposal.md](proposal.md), [tasks.md](tasks.md).
 
 ![hardcore-sonar 0.5, top](pcb-render.png)
 
@@ -24,24 +28,52 @@ Datasheets of the parts new in 0.5: [`datasheets/`](datasheets/README.md). All o
 | IRLML2244-VB → AO3401A | Q6, same SOT-23 pinout, C15127 (Basic) |
 | Red LEDs CH1, CH2 → 0603 | KT-0603R, C2286 (Basic) |
 | Headers BAT, QI, BOOT, RESET, H1 | Not fitted (DNP): solder pads for battery, coil and USB wires |
-| U1 SAM-M10Q | Not fitted (GPS is a separate piece of work) |
+| L1 CMP321609UD2R2MT → FNR4020S2R2MT | C167825, 4 × 4 × 2 mm instead of 3.2 × 1.6 mm, so its pads change. The old datasheet gives no saturation current; this coil saturates at 3.4 A worst case, above the TPS63001 limit of 1.6–2.0 A |
+| U1 SAM-M10Q → ATGM336H-6N-74 | C5804601. The old module was drawn but never wired. See [GPS](#gps) |
+| C2 100 pF → 100 nF | C14663 (Basic), on the TPS63001 VINA pin, the value TI lists. Less noise on the 3.3 V rail that now also feeds GPS |
 | Routing | Tracks re-attached to the smaller pads with short stubs; GPIO18 and +PWR moved away from the board edge (F9) |
+
+## GPS
+
+| Ref | Part | LCSC | Job |
+|---|---|---|---|
+| U1 | ATGM336H-6N-74 | C5804601 | GPS, BeiDou, Galileo and GLONASS receiver |
+| FB1 | GZ1608D601TF, 600 Ω at 100 MHz | C1002 | Ferrite bead: keeps switching noise from the +3.3 V rail out of the GPS supply |
+| C26, C27 | 10 µF, 100 nF | C19702, C14663 | Smooth the GPS supply |
+| R32 | 10 kΩ | C25804 | Holds ON/OFF high, so GPS runs whenever the float is on |
+| L2 | SDCL1608C68NJTDF, 68 nH | C13415 | Feeds 3.3 V to the active antenna through its cable. The GPS manual draws 47 nH; 68 nH is the closest free value and should work as well, by calculation ([why](#why-l2-is-68-nh)) |
+| J1 | U.FL-R-SMT-1(80) | C88374 | Antenna socket |
+
+- **Serial:** GPIO20 (RX) reads from U1 pin 2 and GPIO21 (TX) writes to U1 pin 3, at 115200 baud. The `RX` and `TX` test pads stay on the same nets.
+- **Antenna:** active, 3.3 V, plug type U.FL / IPEX-1 / MHF I, bought separately.
+- **For the layout:** print `GPS` next to J1 and `WIFI` next to the ESP32's own socket. Both take the same plug.
+
+### Why L2 is 68 nH
+
+L2 must pass the antenna's supply current but block the GPS signal, so the signal goes to the receiver and not into the supply.
+
+- **Current:** rated 300 mA; the module limits the antenna to 50 mA.
+- **Blocking:** at 1575 MHz it is at least about 330 Ω against the 50 Ω antenna line, a loss of about 0.03 dB *(calculated from the 900 MHz minimum self-resonance in the datasheet, not measured)*. The antenna adds 15–30 dB, so this does not matter.
+- **Size:** 0603, same pads as the 47 nH coil (LQW18AN47NJ00D, C98077), which can go back in if reception is poor.
 
 ## Parts that still pay the Extended fee
 
-Parts that still carry the JLCPCB Extended fee (5, about $15 per order), because no free part can do the job:
+Parts that still carry the JLCPCB Extended fee (7, about $21 per order), because no free part can do the job (JLCPCB catalogue checked again 24 Dec 2026):
 
 | Part | Why no free alternative |
 |---|---|
 | U2 ESP32-C3-WROOM-02U-N4 (C2926676) | No ESP32 of any size is Basic or Preferred. The smaller ESP32-C3-MINI-1U-N4 (C2911374, 13.2 × 12.5 mm, U.FL, all GPIOs) also pays the fee |
-| U3 TPS63001 (C28060) + L1 2.2 µH (C139249) | Free inductors are signal types (≤ 50 mA); free regulators cannot give 3.3 V at ~350 mA Wi-Fi peaks from a 3.0–4.2 V cell |
+| U3 TPS63001 (C28060) + L1 2.2 µH (C167825) | Free inductors are signal types (≤ 50 mA); free regulators cannot give 3.3 V at ~350 mA Wi-Fi peaks from a 3.0–4.2 V cell |
 | U5 TTP233H (C2890349) | Only free alternative is a push button, which does not suit a sealed float |
 | U8 BQ51050B (C133307) | No Qi receiver is free |
+| U1 ATGM336H-6N-74 (C5804601), J1 (C88374) | GPS module and its antenna socket. No GPS module or RF socket is free |
 
 ## Checks
 
-DRC 0 errors and 0 unconnected with JLCPCB-style rules (0.127 mm clearance and track, 0.2 mm to edge). Schematic and PCB connections match (only net names differ; the schematic shows Q7's emitter as unconnected, a leftover of the EasyEDA import, while the PCB connects it to VBAT). Check part rotations and the LED polarity in JLCPCB's placement preview before paying.
+The PCB checks below are for the board **without GPS** and must be repeated after the layout.
+
+DRC 0 errors and 0 unconnected with JLCPCB-style rules (0.127 mm clearance and track, 0.2 mm to edge). Apart from GPS, C2 and L1, schematic and PCB match (only net names differ; the schematic shows Q7's emitter as unconnected, a leftover of the EasyEDA import, while the PCB connects it to VBAT). Check part rotations and the LED polarity in JLCPCB's placement preview before paying.
 
 ## Firmware
 
-No change needed. The LEDs keep their pins (red GPIO7, green GPIO6, white GPIO10). `pins.py` still calls GPIO10 `BLUE`, which now lights the white LED.
+No change needed for depth. GPS is not used yet: that needs its own change. The LEDs keep their pins (red GPIO7, green GPIO6, white GPIO10). `pins.py` still calls GPIO10 `BLUE`, which now lights the white LED.

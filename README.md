@@ -200,7 +200,7 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 - As light as possible, so it can be cast with a feeder rod.
 - At least 8 h on one charge.
 - Battery level saved with every reading, so it appears in trip history.
-- GPS on board (started in `hardcore-sonar` 0.4 with u-blox SAM-M10Q).
+- GPS on board (ATGM336H-6N-74, in the `hardcore-sonar` 0.5 schematic).
 - Switches on by itself when it is put in water.
 
 **Mobile app**
@@ -222,7 +222,7 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 | Light enough to cast | 2 × 18650 (~90 g of cells alone) | 8 h needs far less: smaller LiPo, smaller board and case |
 | 8 h per charge | ~20 h on 3600 mAh | Already met; room to shrink the battery |
 | Battery in history | Sent live, stored per reading in Room | Show it in trip history views |
-| GPS on board | Phone GPS; `gps.py` parser only | Firmware on `hardcore-sonar` 0.4 |
+| GPS on board | Phone GPS; `gps.py` parser only; ATGM336H-6N-74 in the 0.5 schematic | 0.5 layout, then firmware |
 | Water switch-on | Manual (touch button) | Design needed: water-contact pads or capacitive sensing *(idea, not checked)* |
 | iPhone | Android only (Kotlin + Compose) | Choose cross-platform approach |
 | Echo / fish / bottom views | Depth only | Needs echo data first |
@@ -233,7 +233,7 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 
 1. `tuss4470-first-depth`: one TUSS4470 depth reading in water, on our own next board (unblocks everything echo-related).
 2. `stream-echo-profile`: send the TUSS4470 echo envelope alongside depth (extends the `sonar-stream` spec).
-3. `onboard-gps`: firmware for `hardcore-sonar` 0.4 GPS; float sends position.
+3. `onboard-gps`: ATGM336H-6N-74 GPS module on `hardcore-sonar` 0.5 (schematic done, layout next). Streaming the position to the phone is a separate change: firmware, Android and cloud together.
 4. `light-float`: battery and case sized for 8 h and casting weight; water switch-on.
 5. `echo-views`: echo, fish and bottom structure views in the app.
 6. `trip-sync`: deploy TripService and sync trips automatically.
@@ -257,8 +257,9 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 | Qi charging + sealed case | Waterproofing without connectors | #35 |
 | Explore PGA460 + 58 kHz transducer | JSN-SR04T is an air-parking sensor; want real sonar quality | EasyEDA |
 | 0.5 = 0.4 with JLCPCB Basic parts, 1206 → 0603 | Next prototype is assembled by JLCPCB from stock; Basic parts avoid Extended fees (owner, Dec 2026) | `hardware/pcb/hardcore-sonar-0.5/` |
-| 0.5 uses free parts wherever one exists: U7 → AO3400A + AO3401A, RGB LED → 3 single LEDs, CN2 → bare pads, R26/R29/C24 → nearest free values, MMBT3906 | Owner asked for parts without the Extended fee (Dec 2026); cuts fee parts from 13 to 5. ESP32-C3, TPS63001 + inductor, TTP233H and BQ51050B have no free alternative | `hardware/pcb/hardcore-sonar-0.5/proposal.md` |
-| Keep ESP32-C3, TPS63001 + L1, TTP233H and BQ51050B on 0.5 (pay ~$15 Extended fee) | Free workarounds (LDO, water switch, Qi module + TP4054) cost battery time, need case contacts or hand soldering; owner prefers JLCPCB-assembled board, Dec 2026 | `hardware/pcb/hardcore-sonar-0.5/proposal.md` |
+| 0.5 uses free parts wherever one exists: U7 → AO3400A + AO3401A, RGB LED → 3 single LEDs, CN2 → bare pads, R26/R29/C24 → nearest free values, MMBT3906 | Owner asked for parts without the Extended fee (Dec 2026); cuts fee parts from 13 to 5 (7 with GPS). ESP32-C3, TPS63001 + inductor, TTP233H and BQ51050B have no free alternative | `hardware/pcb/hardcore-sonar-0.5/proposal.md` |
+| Keep ESP32-C3, TPS63001 + L1, TTP233H and BQ51050B on 0.5 (pay ~$15 Extended fee, ~$21 with GPS) | Free workarounds (LDO, water switch, Qi module + TP4054) cost battery time, need case contacts or hand soldering; owner prefers JLCPCB-assembled board, Dec 2026 | `hardware/pcb/hardcore-sonar-0.5/proposal.md` |
+| GPS module: **ATGM336H-6N-74** on 0.5, instead of u-blox SAM-M10Q | About $3 instead of $19, in stock at JLCPCB, runs from the existing 3.3 V rail. Added straight to the 0.5 draft, without a trial module (owner, Dec 2026) | `hardware/pcb/hardcore-sonar-0.5/design.md` |
 | PCB work moves from EasyEDA to KiCad; 0.4 converted with KiCad 9 | KiCad files are text, so changes can be diffed, checked (ERC/DRC) and edited with Claude from the command line (Dec 2026) | `hardware/pcb/hardcore-sonar-0.4/kicad/` |
 | Next board is assembled by the fab (no more hand soldering) | Hand assembly of 0.4 was too much work (Dec 2026) | — |
 | `hardcore-sonar` 0.4 is the hardware baseline; its EasyEDA export lives in git | Last working board; EasyEDA is a private cloud account, git keeps a copy (Dec 2026) | [hardware spec](hardware/hardware-spec.md) |
@@ -307,7 +308,7 @@ UltrasonicDeeper/
     ├── tuss4470-prototype-plan.md  plan for the next prototype
     ├── pcb/                  Gerbers (EasyEDA exports)
     │   ├── hardcore-sonar-0.4/  baseline board: EasyEDA source, BOM, Gerbers, render; kicad/ = KiCad 9 copy
-    │   └── hardcore-sonar-0.5/  0.4 with JLCPCB Basic parts: KiCad project + jlcpcb/ order files
+    │   └── hardcore-sonar-0.5/  0.4 with JLCPCB Basic parts: KiCad project, GPS in schematic; jlcpcb/ order files out of date
     └── enclosure/
         ├── freecad/          FreeCAD bodies + STL/G-code
         └── fusion/           Fusion 360 "Deeper" (.f3d, .stl)
@@ -331,7 +332,7 @@ UltrasonicDeeper/
 
 1. **Add the TUSS4470 circuit to the next board and get one depth reading in water.** Plan with steps and checks: [`hardware/tuss4470-prototype-plan.md`](hardware/tuss4470-prototype-plan.md). Requirements: [spec §7](hardware/hardware-spec.md#7-goal-hardware-next-generation-05--tuss4470). Goal for later (owner, Dec 2026): get the ~€25 200 kHz "Cheap Bathymetry" transducer from the [Open Echo list](https://github.com/Neumi/open_echo#transducers) ([Alibaba listing](https://www.alibaba.com/product-detail/Range-customization-lakes-river-surveys-no_1600829423846.html), hard to order; size and weight unknown). Backup: BBDM-200K-UW, supplier asked on 22 Dec 2026. Open Echo has no licence file: ask its author before copying the circuit.
 2. ~~Which PCB was actually built and tested?~~ `hardcore-sonar` 0.4: JLCPCB bare board, hand-assembled, worked in water (owner, Dec 2026). The "christ pcb" is probably this cross-shaped board (хрест = cross) *(guess)*.
-3. Port firmware to `hardcore-sonar` 0.4 and read its on-board GPS (start from `gps.py`).
+3. Port firmware to `hardcore-sonar` 0.4. Reading GPS needs 0.5: 0.4 has no GPS fitted (start from `gps.py`, which accepts only `$GPGGA`).
 4. ~~Confirm what the AUIRF7343Q switches.~~ It is the main power switch (schematic, Dec 2026). Other schematic findings: see [hardware spec §8](hardware/hardware-spec.md#8-findings-to-check-before-the-next-board).
 5. Field results: photos, measured accuracy vs. a reference depth (also asked in issue #53).
 6. Deploy TripService or drop it; point `CLOUD_URL` at a real host.

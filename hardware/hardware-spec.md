@@ -28,7 +28,7 @@ The owner remembers 0.4 as the latest working version, so it is the baseline.
 ## 2. hardcore-sonar 0.4 and 0.5
 
 - **0.4** ([details](pcb/hardcore-sonar-0.4/proposal.md)): the last working float board (Apr 2024). It has an ESP32-C3-WROOM-02U, a JSN-SR04T, Qi charging and touch wake, was hand-soldered and worked in water, and is the baseline for every new board.
-- **0.5** ([details](pcb/hardcore-sonar-0.5/proposal.md)): the same circuit with 0603 and free JLCPCB parts, so JLCPCB can assemble it with only 5 fee parts. It is ready to order (KiCad, DRC clean), not built yet.
+- **0.5** ([details](pcb/hardcore-sonar-0.5/proposal.md)): the same circuit with 0603 and free JLCPCB parts, so JLCPCB can assemble it, plus an ATGM336H-6N-74 GPS module (7 fee parts in total). Still a draft: GPS is in the schematic only, and the PCB and order files must be updated before ordering.
 
 ---
 
@@ -43,7 +43,7 @@ The owner remembers 0.4 as the latest working version, so it is the baseline.
 | LED blue / green / red | 10 / 6 / 7 | 10 / 6 / 7 ✅ | |
 | Power latch `D0` | 0 | 0 ✅ | |
 | DS18B20 OneWire | 0 | — ❌ | **Same pin as the latch**, and 0.4 has no DS18B20. Expect `temperature: -273` |
-| GPS / PGA460 UART1 TX / RX | 21 / 20 | 21 / 20 not connected | UART used only on bench wiring |
+| GPS / PGA460 UART1 TX / RX | 21 / 20 | 21 / 20 not connected | UART used only on bench wiring. On 0.5 it goes to the GPS module |
 
 XIAO ESP32-C3 label → GPIO, for bench builds: D0 = 2, D1 = 3, D2 = 4, D3 = 5, D4 = 6, D5 = 7, D6 = 21 (TX), D7 = 20 (RX), D8 = 8, D9 = 9, D10 = 10 *(from Seeed pinout, to verify)*.
 
@@ -104,7 +104,8 @@ UART settings used: 115200 baud, 8 data bits, no parity, **2 stop bits** (`firmw
 | JSN-SR04T-2.0 ("A19") | Waterproof car-parking module | 40 kHz *(datasheet, to verify)* | 3.0–5.5 V *(to verify)* | TRIG / ECHO pulse | Time of flight only; 0–37 m accepted by firmware |
 | Murata MA58MF14-7N | Open/closed-type ultrasonic transducer | 58 kHz | driven by PGA460 via T1 | analogue | Aim: narrow beam + echo envelope |
 | DS18B20 | Water temperature | — | 3.3 V | OneWire | On older boards only |
-| u-blox SAM-M10Q | GNSS with patch antenna | — | 3.3 V | UART (or I²C) | Planned on 0.4, not wired |
+| u-blox SAM-M10Q | GNSS with patch antenna | — | 3.3 V | UART (or I²C) | Drawn on 0.4, never wired; replaced on 0.5 |
+| ZHONGKEWEI ATGM336H-6N-74 | GNSS, external active antenna on U.FL | — | 2.7–3.6 V | UART, 115200 baud | On 0.5 (schematic) |
 
 Depth math and filtering are in the README section "Sensors & depth measurement".
 
@@ -134,7 +135,7 @@ The next sonar board is `hardcore-sonar` 0.5 with a TI **TUSS4470** sonar front 
 | H2 | Light enough to cast with a feeder rod | **≤ 60 g** total, Ø ≤ 70 mm *(proposal, owner to confirm)* | Kitchen scale |
 | H3 | Runtime | **≥ 8 h** continuous streaming | Bench discharge log |
 | H4 | Battery logged | Battery voltage in every reading (already in stream) | App history |
-| H5 | GPS on board | Parked for later (owner, Dec 2026); GPIO20/21 stay reserved | Fix time |
+| H5 | GPS on board | ATGM336H-6N-74 on GPIO20/21, in the 0.5 schematic (owner, Dec 2026). Sending the position to the phone is a separate change | Fix time |
 | H6 | Switches on in water | Water-contact or capacitive wake *(idea, not checked)* | Dunk test |
 | H8 | Shallowest depth | **0.5–1 m** (owner, Dec 2026) | Tank or pier, vs. a tape |
 | H7 | Sealed, wireless charging | Qi, no openings; IP67-style | Submersion test |
@@ -181,7 +182,7 @@ Dual band also costs board parts: the filter capacitors must be switched between
 
 **No soldering at home** (owner, Dec 2026). This applies to the whole sonar board:
 - Transducer, battery and Qi coil plug in through factory-fitted connectors; buy them with matching leads *(connector types still to choose)*.
-- GPS, when added, is a module fitted by JLCPCB.
+- GPS is a module fitted by JLCPCB (ATGM336H-6N-74); its antenna plugs in.
 - Changing the filter capacitors for a 40 kHz test must not need soldering: fit both sets and select with plug-on jumpers, or skip the 40 kHz test *(open)*.
 - A bare piezo disc needs soldering and potting, so it is a last resort.
 
@@ -201,7 +202,7 @@ Dual band also costs board parts: the filter capacitors must be switched between
 | 9 | BOOT | BOOT | unchanged |
 | 10 | LED blue | One status LED | RGB LED drops to one colour |
 | 18 / 19 | USB | USB | unchanged |
-| 20 / 21 | free | reserved for GPS | |
+| 20 / 21 | GPS (UART) | GPS (UART) | unchanged |
 
 Only IO2 is needed for the burst if the chip runs in IO_MODE 3; tie IO1 to a fixed level. OUT3 and OUT4 go to test pads. The boost enable is pulled to 3.3 V, so the boost is on whenever the board is on.
 
@@ -245,11 +246,11 @@ Only the parts marked Extended carry JLCPCB's per-part fee; swap them for Basic 
 |---|---|
 | ESP32-C3 as Wi-Fi AP, one client streaming | 80–100 mA *(guess from typical C3 figures)* |
 | TUSS4470 + boost + bursts, ~10 Hz | 15–40 mA *(guess)* |
-| SAM-M10Q tracking (later) | ~10 mA *(datasheet: 7.5–10 mA)* |
+| GPS: ATGM336H-6N-74 + active antenna | ~52 mA *(datasheets: 42 mA + about 10 mA)* |
 | LED, regulators, losses | ~10 mA |
-| **Total** | **~115–160 mA** |
+| **Total** | **~157–202 mA** |
 
-Eight hours needs roughly 1000–1400 mAh at the cell. Measure the real current on 0.4 or 0.5 before choosing it.
+Eight hours needs roughly 1250–1600 mAh at the cell. Measure the real current on 0.4 or 0.5 before choosing it.
 
 ### Block diagram
 
@@ -273,7 +274,7 @@ From reading the schematics; none are tested on hardware.
 
 | # | Finding | Board | Why it matters |
 |---|---|---|---|
-| F1 | SAM-M10Q is in the schematic with no wires and is missing from the PCB; the built board has no GPS | 0.4 | GPS is still to do on the next board |
+| F1 | SAM-M10Q is in the schematic with no wires and is missing from the PCB; the built board has no GPS | 0.4 | Solved in the 0.5 schematic with an ATGM336H-6N-74; layout still to do |
 | F2 | DS18B20 data shares GPIO0 with the power latch | firmware vs 0.4 | It works in practice, probably because OneWire low pulses (< 1 ms) are too short to switch the power FET off *(guess)*. Give it its own pin on the next board. Firmware also never reads it: issue [#54](https://github.com/AlexGolovko/UltrasonicDeeper/issues/54) |
 | F3 | Battery ADC is on GPIO5, which is ADC2 on the ESP32-C3. Espressif advises against ADC2 on the C3 *(to verify)* | 0.4, firmware | Possible cause of the battery quirk in issue #48 *(guess)* |
 | F4 | GPIO2 and GPIO8 share one net and one 10 kΩ pull-up | 0.4 | Fine as straps, but neither pin can be used on its own |

@@ -6,18 +6,20 @@
 
 ## What
 
-Keep the 0.4 schematic and layout, and change only parts:
+Keep the 0.4 circuit, change parts, and add GPS:
 
 - All passives 1206 → 0603, each with a correct LCSC number.
 - Every part that has a free JLCPCB part (Basic or Preferred Extended) uses it: U7 becomes two SOT-23 MOSFETs, the through-hole RGB LED becomes three single LEDs, CN2 becomes bare pads, Q5/Q7 become MMBT3906, and R26, R29 and C24 take the nearest free values.
-- Five parts keep the fee because nothing free can do their job: ESP32-C3 module, TPS63001 with its inductor, TTP233H and BQ51050B (owner decision, Dec 2026).
-- No GPS, no new sensor. Those belong to the next-generation work ([hardware-spec.md §7](../../hardware-spec.md#7-goal-hardware-next-generation-05--tuss4470)).
+- Five parts from 0.4 keep the fee because nothing free can do their job: ESP32-C3 module, TPS63001 with its inductor, TTP233H and BQ51050B (owner decision, Dec 2026).
+- GPS on board: an ATGM336H-6N-74 module with a U.FL socket for a small active antenna (owner, Dec 2026). It adds two fee parts. **It is in the schematic only; the PCB layout and order files do not have it yet.**
+- No new depth sensor. That belongs to the next-generation work ([hardware-spec.md §7](../../hardware-spec.md#7-goal-hardware-next-generation-05--tuss4470)).
 
 ## Impact
 
-- Fee parts drop from 13 to 5, about $15 per order (not per board).
-- Only wires are soldered at home: battery, Qi coil, JSN-SR04T.
+- Fee parts drop from 13 to 7, about $21 per order (not per board); two of the 7 are for GPS.
+- Only wires are soldered at home: battery, Qi coil, JSN-SR04T. The GPS antenna plugs in.
 - Fixes findings F9, F10 and F11 from 0.4.
-- Firmware runs unchanged.
+- Firmware runs unchanged, but does not use GPS yet. Sending the position to the phone is a separate change.
+- GPS and its antenna add about 52 mA at 3.3 V *(estimate, not measured)*.
 
 Details: [design.md](design.md). Status: [tasks.md](tasks.md).

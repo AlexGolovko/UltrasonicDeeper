@@ -69,14 +69,14 @@ The JSN-SR04T connector and two of the three status LEDs are removed. The filter
 
 ## Power
 
-The prototype should draw about 115 to 160 mA at 3.3 V with GPS included, so eight hours needs about 1,000 to 1,400 mAh *(estimate, nothing measured)*.
+The prototype should draw about 157 to 202 mA at 3.3 V with GPS included, so eight hours needs about 1,250 to 1,600 mAh *(estimate, nothing measured)*.
 
 | Load | Average current at 3.3 V |
 |---|---|
 | ESP32-C3 as Wi-Fi access point | 80 to 100 mA *(estimate from the datasheet figures below)* |
 | TUSS4470, boost and bursts at 10 pings per second | 15 to 40 mA *(guess)* |
 | LED, regulators, losses | about 10 mA *(guess)* |
-| GPS, if added later | about 10 mA |
+| GPS (ATGM336H-6N-74) with active antenna | about 52 mA |
 
 The Wi-Fi receiver takes most of it, because an access point has to listen all the time. A newer chip changes little: the C6 receives with 6 mA less than the C3.
 
