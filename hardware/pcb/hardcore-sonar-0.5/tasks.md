@@ -25,8 +25,8 @@
 
 - [ ] **First:** measure the 3.3 V rail; expect 3.2–3.45 V. Then with Wi-Fi on, at 3.0 V and 4.2 V battery input and on USB: it must stay within 3.0–3.6 V and the ESP32 must not restart
 - [ ] Solder battery, Qi coil and JSN-SR04T wires
-- [ ] Flash the current firmware and check touch wake, power latch, LEDs
-- [ ] Battery reading, after the firmware reads GPIO1: with Wi-Fi on, within ±0.15 V of a multimeter at 3.0, 3.7 and 4.2 V, with no calibration. On USB, GPIO1 itself is at about 2.5 V
+- [ ] Set `BATTERY = 1` in `firmware/micropython/pins.py`, flash the firmware and check touch wake, power latch, LEDs
+- [ ] Battery reading: with Wi-Fi on, within ±0.15 V of a multimeter at 3.0, 3.7 and 4.2 V, with no calibration. On USB, GPIO1 itself is at about 2.5 V
 - [ ] Test Qi charging (C24/C14 and R26/R29 values changed slightly)
 - [ ] Measure current draw (needed for the battery choice in §7)
 - [ ] Depth test in water

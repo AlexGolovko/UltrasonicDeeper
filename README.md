@@ -125,7 +125,7 @@ Folder [`firmware/micropython/`](firmware/micropython/), target **XIAO ESP32-C3,
 | `main.py` → `microdot_async_runner.py` | Microdot async server, websocket `/sonar` on port 5000, pushes JSON every 200 ms |
 | `sonicSensorA19.py` | TRIG/ECHO timing, depth calculation |
 | `deeper.py` | Range check, 3-sample filter |
-| `battery.py` | ADC battery voltage |
+| `battery.py` | ADC battery voltage; pin set by `BATTERY` in `pins.py` (5 = XIAO, 1 = `hardcore-sonar` 0.5) |
 | `thermometer.py` | DS18B20 |
 | `switcher.py` | No client for ~10 min → pulls D0 low and resets (power off) |
 | `store.py` | Shared state |
@@ -261,7 +261,7 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 | 0.5 uses free parts wherever one exists: U7 → AO3400A + AO3401A, RGB LED → 3 single LEDs, CN2 → bare pads, R26/R29/C24 → nearest free values, MMBT3906 | Owner asked for parts without the Extended fee (Dec 2026); cuts fee parts from 13 to 5 (7 with GPS). ESP32-C3, 3.3 V regulator + inductor, TTP233H and BQ51050B have no free alternative | `hardware/pcb/hardcore-sonar-0.5/proposal.md` |
 | Keep ESP32-C3, 3.3 V buck-boost regulator + L1, TTP233H and BQ51050B on 0.5 (pay ~$15 Extended fee, ~$21 with GPS) | Free workarounds (LDO, water switch, Qi module + TP4054) cost battery time, need case contacts or hand soldering; owner prefers JLCPCB-assembled board, Dec 2026 | `hardware/pcb/hardcore-sonar-0.5/proposal.md` |
 | 3.3 V regulator on 0.5: **TPS63000** + 2 resistors + 1 capacitor, instead of TPS63001 | Same chip and package at half the price ($0.83 vs $1.62); the small parts are free. An LDO was rejected: its output sags as the battery empties (owner, Dec 2026) | `hardware/pcb/hardcore-sonar-0.5/design.md` |
-| Battery voltage on 0.5: the ESP32-C3's own ADC on **GPIO1** + 100 nF, no fuel gauge chip, no calibration per board | GPIO5 is on ADC2, which Espressif no longer supports on the C3. A MAX17048 is an Extended part (~$3 per order + $1.95 each), and 4–5 battery bars are enough (owner, Dec 2026). Schematic only so far; layout and firmware still to do | `hardware/pcb/hardcore-sonar-0.5/design.md` |
+| Battery voltage on 0.5: the ESP32-C3's own ADC on **GPIO1** + 100 nF, no fuel gauge chip, no calibration per board | GPIO5 is on ADC2, which Espressif no longer supports on the C3. A MAX17048 is an Extended part (~$3 per order + $1.95 each), and 4–5 battery bars are enough (owner, Dec 2026). Firmware: set `BATTERY = 1` in `pins.py` for 0.5. Not tested; layout still to do | `hardware/pcb/hardcore-sonar-0.5/design.md` |
 | GPS module: **ATGM336H-6N-74** on 0.5, instead of u-blox SAM-M10Q | About $3 instead of $19, in stock at JLCPCB, runs from the existing 3.3 V rail. Added straight to the 0.5 draft, without a trial module (owner, Dec 2026) | `hardware/pcb/hardcore-sonar-0.5/design.md` |
 | PCB work moves from EasyEDA to KiCad; 0.4 converted with KiCad 9 | KiCad files are text, so changes can be diffed, checked (ERC/DRC) and edited with Claude from the command line (Dec 2026) | `hardware/pcb/hardcore-sonar-0.4/kicad/` |
 | Next board is assembled by the fab (no more hand soldering) | Hand assembly of 0.4 was too much work (Dec 2026) | — |

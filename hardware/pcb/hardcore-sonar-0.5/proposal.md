@@ -20,7 +20,7 @@ Keep the 0.4 circuit, change parts, and add GPS:
 - Fee parts drop from 13 to 7, about $21 per order (not per board); two of the 7 are for GPS.
 - Only wires are soldered at home: battery, Qi coil, JSN-SR04T. The GPS antenna plugs in.
 - Fixes findings F9, F10 and F11 from 0.4.
-- Depth works with the current firmware. The battery reading does not: the firmware must first move from GPIO5 to GPIO1 (a separate change). GPS is not used yet; sending the position to the phone is a separate change.
+- Depth works with the current firmware. The battery reading needs `BATTERY = 1` in `pins.py` before flashing. GPS is not used yet; sending the position to the phone is a separate change.
 - GPS and its antenna add about 52 mA at 3.3 V *(estimate, not measured)*.
 
 Details: [design.md](design.md). Status: [tasks.md](tasks.md).

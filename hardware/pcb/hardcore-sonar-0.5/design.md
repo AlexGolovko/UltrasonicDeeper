@@ -104,6 +104,6 @@ DRC 0 errors and 0 unconnected with JLCPCB-style rules (0.127 mm clearance and t
 
 No change needed for depth.
 
-**The battery reading needs a change:** `battery.py` still reads GPIO5, which is not connected on 0.5, so the reported voltage will be wrong. It must read GPIO1 with the factory-calibrated `ADC.read_uv()`, multiply by 2, and drop the 0.9237 factor. This is a separate change and is not tested yet. XIAO floats keep GPIO5.
+**Before flashing a 0.5 board, set `BATTERY = 1` in `pins.py`.** The default, 5, is for the XIAO floats. On GPIO1, `battery.py` uses the factory-calibrated `ADC.read_uv()` × 2, without the 0.9237 factor. Not tested on a board yet.
 
 GPS is not used yet: that needs its own change. The LEDs keep their pins (red GPIO7, green GPIO6, white GPIO10). `pins.py` still calls GPIO10 `BLUE`, which now lights the white LED.

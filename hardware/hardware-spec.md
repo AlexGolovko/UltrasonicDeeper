@@ -276,7 +276,7 @@ From reading the schematics; none are tested on hardware.
 |---|---|---|---|
 | F1 | SAM-M10Q is in the schematic with no wires and is missing from the PCB; the built board has no GPS | 0.4 | Solved in the 0.5 schematic with an ATGM336H-6N-74; layout still to do |
 | F2 | DS18B20 data shares GPIO0 with the power latch | firmware vs 0.4 | It works in practice, probably because OneWire low pulses (< 1 ms) are too short to switch the power FET off *(guess)*. Give it its own pin on the next board. Firmware also never reads it: issue [#54](https://github.com/AlexGolovko/UltrasonicDeeper/issues/54) |
-| F3 | Battery ADC is on GPIO5, which is ADC2 on the ESP32-C3. Espressif no longer supports ADC2 on the C3, because its results are unstable (ESP-IDF docs). Moved to GPIO1 in the 0.5 schematic; 0.5 layout and firmware still to do | 0.4, firmware | Possible cause of the battery quirk in issue #48 *(guess)* |
+| F3 | Battery ADC is on GPIO5, which is ADC2 on the ESP32-C3. Espressif no longer supports ADC2 on the C3, because its results are unstable (ESP-IDF docs). Moved to GPIO1 in the 0.5 schematic; firmware supports it with `BATTERY = 1` in `pins.py` (not tested); 0.5 layout still to do | 0.4, firmware | Possible cause of the battery quirk in issue #48 *(guess)* |
 | F4 | GPIO2 and GPIO8 share one net and one 10 kΩ pull-up | 0.4 | Fine as straps, but neither pin can be used on its own |
 | F5 | PGA460 MCU connector has no GND | PGA-460 | Bench UART faults if grounds are separate |
 | F6 | PGA460 VPWR fed through a 1N4148-class diode (D1) | PGA-460 | Drops ~0.7 V and limits current; check against burst current |
