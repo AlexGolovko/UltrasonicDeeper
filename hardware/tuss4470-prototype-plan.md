@@ -95,7 +95,7 @@ Each step ends with a check, and the next one starts only when it passes.
 
 1. **Settle the design.** Choose the transducer, battery, connectors and size limits. *Check: no open question below still blocks the schematic.*
 2. **Try the ESP32-C3 alone.** On the XIAO board we have, run Wi-Fi, the websocket and fast sampling together in Rust. *Check: 10 blocks of 2,250 samples per second reach the phone, with none lost for 10 minutes.*
-3. **Draw the schematic.** Add the sonar circuit to 0.5 in KiCad, drawn from TI's datasheet. Store the datasheets of the new parts in 0.5's `datasheets/` folder. *Check: KiCad's electrical rule check shows no new errors and every part is in stock at JLCPCB.* **Done 24 December 2026;** 32 older errors remain in the rest of the drawing.
+3. **Draw the schematic.** Add the sonar circuit to 0.5 in KiCad, drawn from TI's datasheet. Store the datasheets of the new parts in 0.5's `datasheets/` folder. *Check: KiCad's electrical rule check shows no new errors and every part is in stock at JLCPCB.* **Done 24 December 2026;** the whole drawing now has 0 errors.
 4. **Lay out the board.** Keep the echo path short and far from the converters and the antenna. *Check: the design rule check is clean and the board fits the body in Fusion.*
 5. **Order from JLCPCB.** The owner approves the price and pays. *Check: part rotations look right in the placement preview.*
 6. **Test on the bench.** Measure the 3.3 V and 22 V supplies, talk to the chip over SPI, and record the noise with Wi-Fi on and off. *Check: the chip answers and Wi-Fi adds no visible false echoes.*

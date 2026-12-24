@@ -235,7 +235,7 @@ Removed from 0.5: JSN-SR04T connector CN2, LEDs D6 and D7 with R21 and R23. D3 m
 1. Transducer chosen: frequency, diameter, weight, capacitance, maximum voltage.
 2. **Licence:** the Open Echo repo has no licence file, so its files can't be assumed free to copy. Done: the circuit is drawn from TI's TUSS4470 datasheet.
 3. Test pads for VPWR, VDRV, VOUT, VDD, IO2, OUT3 and OUT4. Done in the schematic (TP1–TP7).
-4. PCB layout of the sonar circuit and sockets, then DRC clean. The electrical check (ERC) shows no errors from the sonar circuit; 32 older ones remain.
+4. PCB layout of the sonar circuit and sockets, then DRC clean. The electrical check (ERC) shows 0 errors for the whole drawing.
 
 ### Power budget (estimate, nothing measured)
 

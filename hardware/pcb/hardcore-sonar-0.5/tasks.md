@@ -16,7 +16,7 @@
 - [x] C30 and C31 added at U8's battery output in the schematic
 - [x] TUSS4470 sonar circuit in the schematic instead of the JSN-SR04T: 22 V boost, filters, echo divider, test pads, new pin plan, one status LED
 - [x] JST PH sockets BAT, QI, TEMP and SONAR in the schematic
-- [x] KiCad's electrical rule check: no new errors from the sonar circuit (32 older ones remain, 38 before)
+- [x] KiCad's electrical rule check: 0 errors (the 32 older ones were wrong pin types and unmarked open pins from the EasyEDA import)
 - [x] Old supplier fields removed (`LCSC` is the only part number), and the leftover GPIO5 label
 
 ## Before ordering

@@ -251,7 +251,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
 					(name "2"
@@ -269,7 +269,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 3.81 0 180)
 					(length 2.54)
 					(name "1"
@@ -426,7 +426,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 3.81 270)
 					(length 2.54)
 					(name "2"
@@ -444,7 +444,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -3.81 90)
 					(length 2.54)
 					(name "1"
@@ -601,7 +601,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 3.81 270)
 					(length 2.54)
 					(name "2"
@@ -619,7 +619,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -3.81 90)
 					(length 2.54)
 					(name "1"
@@ -739,7 +739,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -5.08 0 0)
 					(length 2.54)
 					(name "1"
@@ -757,7 +757,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 5.08 0 180)
 					(length 2.54)
 					(name "2"
@@ -877,7 +877,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -5.08 0 0)
 					(length 2.54)
 					(name "1"
@@ -895,7 +895,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 5.08 0 180)
 					(length 2.54)
 					(name "2"
@@ -1015,7 +1015,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -5.08 0 0)
 					(length 2.54)
 					(name "1"
@@ -1033,7 +1033,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 5.08 0 180)
 					(length 2.54)
 					(name "2"
@@ -1153,7 +1153,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -5.08 0 0)
 					(length 2.54)
 					(name "1"
@@ -1171,7 +1171,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 5.08 0 180)
 					(length 2.54)
 					(name "2"
@@ -1291,7 +1291,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 2.54)
 					(name "1"
@@ -1309,7 +1309,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 2.54)
 					(name "2"
@@ -1429,7 +1429,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 2.54)
 					(name "2"
@@ -1447,7 +1447,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 2.54)
 					(name "1"
@@ -1567,7 +1567,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -5.08 0 0)
 					(length 2.54)
 					(name "2"
@@ -1585,7 +1585,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 5.08 0 180)
 					(length 2.54)
 					(name "1"
@@ -1705,7 +1705,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -5.08 0 0)
 					(length 2.54)
 					(name "1"
@@ -1723,7 +1723,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 5.08 0 180)
 					(length 2.54)
 					(name "2"
@@ -1843,7 +1843,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 2.54)
 					(name "2"
@@ -1861,7 +1861,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 2.54)
 					(name "1"
@@ -1981,7 +1981,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 2.54)
 					(name "2"
@@ -1999,7 +1999,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 2.54)
 					(name "1"
@@ -2119,7 +2119,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 2.54)
 					(name "2"
@@ -2137,7 +2137,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 2.54)
 					(name "1"
@@ -2257,7 +2257,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -5.08 0 0)
 					(length 2.54)
 					(name "1"
@@ -2275,7 +2275,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 5.08 0 180)
 					(length 2.54)
 					(name "2"
@@ -2395,7 +2395,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -5.08 0 0)
 					(length 2.54)
 					(name "1"
@@ -2413,7 +2413,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 5.08 0 180)
 					(length 2.54)
 					(name "2"
@@ -2533,7 +2533,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 2.54)
 					(name "2"
@@ -2551,7 +2551,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 2.54)
 					(name "1"
@@ -2671,7 +2671,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 2.54)
 					(name "2"
@@ -2689,7 +2689,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 2.54)
 					(name "1"
@@ -2846,7 +2846,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 3.81 270)
 					(length 2.54)
 					(name "2"
@@ -2864,7 +2864,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -3.81 90)
 					(length 2.54)
 					(name "1"
@@ -3021,7 +3021,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 3.81 270)
 					(length 2.54)
 					(name "2"
@@ -3039,7 +3039,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -3.81 90)
 					(length 2.54)
 					(name "1"
@@ -3196,7 +3196,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
 					(name "2"
@@ -3214,7 +3214,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 3.81 0 180)
 					(length 2.54)
 					(name "1"
@@ -3371,7 +3371,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
 					(name "2"
@@ -3389,7 +3389,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 3.81 0 180)
 					(length 2.54)
 					(name "1"
@@ -3546,7 +3546,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
 					(name "2"
@@ -3564,7 +3564,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 3.81 0 180)
 					(length 2.54)
 					(name "1"
@@ -3721,7 +3721,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
 					(name "2"
@@ -3739,7 +3739,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 3.81 0 180)
 					(length 2.54)
 					(name "1"
@@ -3896,7 +3896,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 3.81 270)
 					(length 2.54)
 					(name "1"
@@ -3914,7 +3914,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -3.81 90)
 					(length 2.54)
 					(name "2"
@@ -4071,7 +4071,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
 					(name "2"
@@ -4089,7 +4089,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 3.81 0 180)
 					(length 2.54)
 					(name "1"
@@ -4246,7 +4246,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
 					(name "2"
@@ -4264,7 +4264,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 3.81 0 180)
 					(length 2.54)
 					(name "1"
@@ -4421,7 +4421,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 3.81 270)
 					(length 2.54)
 					(name "1"
@@ -4439,7 +4439,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -3.81 90)
 					(length 2.54)
 					(name "2"
@@ -4596,7 +4596,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 3.81 270)
 					(length 2.54)
 					(name "1"
@@ -4614,7 +4614,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -3.81 90)
 					(length 2.54)
 					(name "2"
@@ -4771,7 +4771,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 3.81 270)
 					(length 2.54)
 					(name "2"
@@ -4789,7 +4789,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -3.81 90)
 					(length 2.54)
 					(name "1"
@@ -4946,7 +4946,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 3.81 270)
 					(length 2.54)
 					(name "2"
@@ -4964,7 +4964,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -3.81 90)
 					(length 2.54)
 					(name "1"
@@ -5121,7 +5121,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 3.81 270)
 					(length 2.54)
 					(name "2"
@@ -5139,7 +5139,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -3.81 90)
 					(length 2.54)
 					(name "1"
@@ -5296,7 +5296,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 3.81 270)
 					(length 2.54)
 					(name "2"
@@ -5314,7 +5314,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -3.81 90)
 					(length 2.54)
 					(name "1"
@@ -5471,7 +5471,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
 					(name "2"
@@ -5489,7 +5489,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 3.81 0 180)
 					(length 2.54)
 					(name "1"
@@ -5646,7 +5646,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 3.81 270)
 					(length 2.54)
 					(name "1"
@@ -5664,7 +5664,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 0 -3.81 90)
 					(length 2.54)
 					(name "2"
@@ -5821,7 +5821,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
 					(name "2"
@@ -5839,7 +5839,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 3.81 0 180)
 					(length 2.54)
 					(name "1"
@@ -5996,7 +5996,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
 					(name "2"
@@ -6014,7 +6014,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 3.81 0 180)
 					(length 2.54)
 					(name "1"
@@ -6189,7 +6189,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 2.54 5.08 270)
 					(length 2.54)
 					(name "E"
@@ -6207,7 +6207,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 2.54 -5.08 90)
 					(length 2.54)
 					(name "C"
@@ -6364,7 +6364,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -2.54 5.08 270)
 					(length 2.54)
 					(name "E"
@@ -6382,7 +6382,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -2.54 -5.08 90)
 					(length 2.54)
 					(name "C"
@@ -6788,7 +6788,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin output line
 					(at -24.13 31.75 0)
 					(length 5.08)
 					(name "AD_EN#"
@@ -6824,7 +6824,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin open_collector line
 					(at -24.13 22.86 0)
 					(length 5.08)
 					(name "COMM1"
@@ -6842,7 +6842,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin open_collector line
 					(at -24.13 19.05 0)
 					(length 5.08)
 					(name "CLAMP1"
@@ -6860,7 +6860,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin output line
 					(at -24.13 15.24 0)
 					(length 5.08)
 					(name "BOOT1"
@@ -6914,7 +6914,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin output line
 					(at -24.13 -5.08 0)
 					(length 5.08)
 					(name "BOOT2"
@@ -6932,7 +6932,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin open_collector line
 					(at -24.13 -8.89 0)
 					(length 5.08)
 					(name "CLAMP2"
@@ -6950,7 +6950,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin open_collector line
 					(at -24.13 -12.7 0)
 					(length 5.08)
 					(name "COMM2"
@@ -6968,7 +6968,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin bidirectional line
 					(at -22.86 -20.32 0)
 					(length 5.08)
 					(name "ILIM"
@@ -7004,7 +7004,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin power_in line
 					(at 0 -33.02 90)
 					(length 5.08)
 					(name "PGND"
@@ -7022,7 +7022,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin power_in line
 					(at 3.81 -33.02 90)
 					(length 5.08)
 					(name "PGND"
@@ -7040,7 +7040,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin power_in line
 					(at 6.35 -33.02 90)
 					(length 5.08)
 					(name "PAD"
@@ -7058,7 +7058,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin power_out line
 					(at 24.13 31.75 180)
 					(length 5.08)
 					(name "BAT"
@@ -7076,7 +7076,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin power_out line
 					(at 24.13 19.05 180)
 					(length 5.08)
 					(name "RECT"
@@ -7112,7 +7112,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin open_collector line
 					(at 24.13 -6.35 180)
 					(length 5.08)
 					(name "CHG#"
@@ -7281,7 +7281,7 @@
 						(type none)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 3.81)
 					(name "A"
@@ -7299,7 +7299,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 3.81)
 					(name "C"
@@ -7432,7 +7432,7 @@
 						(type none)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at -5.08 0 0)
 					(length 3.81)
 					(name "C"
@@ -7450,7 +7450,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 5.08 0 180)
 					(length 3.81)
 					(name "A"
@@ -7607,7 +7607,7 @@
 						(type none)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at -5.08 0 0)
 					(length 0.762)
 					(name "1"
@@ -7625,7 +7625,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 5.08 0 180)
 					(length 0.762)
 					(name "2"
@@ -8344,7 +8344,7 @@
 						(type none)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at -5.08 0 0)
 					(length 2.54)
 					(name "1"
@@ -8362,7 +8362,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 5.08 0 180)
 					(length 2.54)
 					(name "2"
@@ -8482,7 +8482,7 @@
 						(type none)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 2.54)
 					(name "2"
@@ -8500,7 +8500,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 2.54)
 					(name "1"
@@ -8620,7 +8620,7 @@
 						(type none)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 2.54)
 					(name "2"
@@ -8638,7 +8638,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 2.54)
 					(name "1"
@@ -8758,7 +8758,7 @@
 						(type none)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 2.54)
 					(name "2"
@@ -8776,7 +8776,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 2.54)
 					(name "1"
@@ -8896,7 +8896,7 @@
 						(type none)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 2.54)
 					(name "2"
@@ -8914,7 +8914,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 2.54)
 					(name "1"
@@ -9071,7 +9071,7 @@
 						(type none)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at -5.08 0 0)
 					(length 2.54)
 					(name "1"
@@ -9089,7 +9089,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 5.08 0 180)
 					(length 2.54)
 					(name "2"
@@ -9337,7 +9337,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 1.27 0)
 					(length 2.54)
 					(name "+"
@@ -9355,7 +9355,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 -1.27 0)
 					(length 2.54)
 					(name "-"
@@ -9457,7 +9457,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 3.81 1.27 180)
 					(length 2.54)
 					(name "1"
@@ -9475,7 +9475,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at 3.81 -1.27 180)
 					(length 2.54)
 					(name "2"
@@ -9577,7 +9577,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 1.27 0)
 					(length 2.54)
 					(name "1"
@@ -9595,7 +9595,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 -1.27 0)
 					(length 2.54)
 					(name "2"
@@ -9697,7 +9697,7 @@
 						(type none)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 1.27 0)
 					(length 2.54)
 					(name "1"
@@ -9715,7 +9715,7 @@
 						)
 					)
 				)
-				(pin input line
+				(pin passive line
 					(at -3.81 -1.27 0)
 					(length 2.54)
 					(name "2"
@@ -9817,7 +9817,7 @@
 						(type none)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at -5.08 3.81 0)
 					(length 2.54)
 					(name "1"
@@ -9835,7 +9835,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at -5.08 1.27 0)
 					(length 2.54)
 					(name "2"
@@ -9853,7 +9853,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at -5.08 -1.27 0)
 					(length 2.54)
 					(name "3"
@@ -9871,7 +9871,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at -5.08 -3.81 0)
 					(length 2.54)
 					(name "4"
@@ -10726,7 +10726,7 @@
 						(type outline)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 3.81)
 					(name "A"
@@ -10744,7 +10744,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 3.81)
 					(name "K"
@@ -10925,7 +10925,7 @@
 						(type outline)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 5.08 270)
 					(length 3.81)
 					(name "A"
@@ -10943,7 +10943,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 0 -5.08 90)
 					(length 3.81)
 					(name "K"
@@ -28417,6 +28417,22 @@
 				)
 			)
 		)
+	)
+	(no_connect
+		(at 251.46 40.64)
+		(uuid "a739ee21-e914-4a0b-837e-9c1bb07d4b4c")
+	)
+	(no_connect
+		(at 299.72 92.71)
+		(uuid "8a99ea60-eb1b-4380-80b5-a1dc91bd8aca")
+	)
+	(no_connect
+		(at 359.41 203.2)
+		(uuid "301b1339-0af4-4780-9fac-a7ebdde5e117")
+	)
+	(no_connect
+		(at 359.41 208.28)
+		(uuid "b1a7ba27-02c1-4ec6-a2bb-f9d7048a0eee")
 	)
 	(no_connect
 		(at 441.96 185.42)
