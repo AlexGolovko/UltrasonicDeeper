@@ -286,3 +286,11 @@ From reading the schematics; none are tested on hardware.
 | F10 | RGB LED D3 pads have a 0.06 mm annular ring (KiCad DRC) | 0.4 (gone in 0.5) | Below JLCPCB's minimum; drill can break out of the pad |
 | F11 | U7 AUIRF7343Q uses only one of the two drain pins per FET (pins 5 and 7 are unconnected) | 0.4 (gone in 0.5) | Works, since both pins are tied inside the package, but halves the current path. Connect both on the next board |
 
+### Tech debt: battery safety
+
+Known gaps in 0.4 and 0.5, put off by the owner (Dec 2026). From schematics and datasheets, not tested on hardware.
+
+| # | Gap | Risk | Cheap fix |
+|---|---|---|---|
+| TD1 | No low-battery cutoff. U3 runs down to about 1.7 V, the firmware never switches off on low battery, and the planned LiPo probably has no protection circuit | Over-discharge ruins the cell; a cell without protection also has nothing to stop a short circuit | Buy the cell with a protection board (PCM), and switch the float off in firmware after several readings below about 3.3 V. For bare cells: DW01 (C351410, Extended, about $3 per order) + 2 × AO3400A on the board. Firmware alone does not stop a short circuit |
+| TD2 | No battery temperature check while charging. R31 is a fixed 10 kΩ on U8's TS/CTRL pin, so the charger always sees about 25 °C | Charging a lithium cell below 0 °C can damage it | Leave R31 unfitted and solder a wired 10 kΩ NTC thermistor (B = 3380) to its pads, taped to the cell. Charging then stops below about 0 °C and above about 60 °C *(calculated from the BQ51050B thresholds)*. No JLCPCB fee |

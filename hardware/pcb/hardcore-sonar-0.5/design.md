@@ -2,7 +2,7 @@
 
 The [0.4](../hardcore-sonar-0.4/design.md) circuit with GPS added and with parts JLCPCB can place from stock. KiCad 9 project and `schematic.pdf` in [`kicad/`](kicad/); order files in [`jlcpcb/`](jlcpcb/) (`gerber-jlcpcb.zip`, `bom-jlcpcb.csv`, `cpl-jlcpcb.csv`); `pcb-render.png` for a quick look.
 
-> **Do not order yet.** GPS (with its L2 coil), the new C2 value, the new L1 coil, the cheaper U3 with its three small parts, and the battery divider on GPIO1 with C29 are only in the schematic. The PCB, `jlcpcb/` and `pcb-render.png` still show the board without them, and are out of date until the layout is done and the files are exported again.
+> **Do not order yet.** GPS (with its L2 coil), the new C2 value, the new L1 coil, the cheaper U3 with its three small parts, the battery divider on GPIO1 with C29, and the two capacitors at the charger's battery output (C30, C31) are only in the schematic. The PCB, `jlcpcb/` and `pcb-render.png` still show the board without them, and are out of date until the layout is done and the files are exported again.
 
 Goal and status: [proposal.md](proposal.md), [tasks.md](tasks.md).
 
@@ -17,7 +17,7 @@ Datasheets of the parts new in 0.5: [`datasheets/`](datasheets/README.md). All o
 | Change | Detail |
 |---|---|
 | Passives 1206 → 0603 | All resistors and capacitors, each with its own correct LCSC number (0.4's numbers were placeholders) |
-| R26 422 Ω 1206 → 430 Ω 0603 | C23170 (Preferred). Qi input current limit (R26 + R28) goes from 622 to 630 Ω, about −1 % *(my reading of the BQ51050B datasheet)*. Placed centred over the U8_13 track that runs under it |
+| R26 422 Ω 1206 → 430 Ω 0603 | C23170 (Preferred). R26 + R28 set the battery charge current: 622 → 630 Ω, so about 0.5 A (314 / 630), −1 %. Too fast for many cells below about 500 mAh; a larger R26 lowers it. Placed centred over the U8_13 track that runs under it |
 | R29 2.43 kΩ → 2.4 kΩ | C22940 (Basic), +1 % on the value it sets |
 | C24 1.8 nF + C14 100 pF → C24 1.5 nF + C14 330 pF C0G | C1595 (Preferred) + C1664 (Basic). Same total, 1.83 nF vs 1.9 nF (−4 %, inside the parts' ±10 %) |
 | U7 IRF7343 (dual FET, SOIC-8) → Q8 AO3400A + Q9 AO3401A | C20917 + C15127 (both Basic). Q8 N-FET: G = old U7 pin 2, S = GND, D = Q9 gate. Q9 P-FET: S = VTOUCH, D = +PWR. Same soft power latch; also fixes F11 ([hardware-spec.md §8](../../hardware-spec.md#8-findings-to-check-before-the-next-board)) |
@@ -33,6 +33,8 @@ Datasheets of the parts new in 0.5: [`datasheets/`](datasheets/README.md). All o
 | U1 SAM-M10Q → ATGM336H-6N-74 | C5804601. The old module was drawn but never wired. See [GPS](#gps) |
 | C2 100 pF → 100 nF | C14663 (Basic), on U3's VINA pin, the value TI lists. Less noise on the 3.3 V rail that now also feeds GPS |
 | Battery divider R11/R19: GPIO5 → GPIO1, + C29 100 nF | C29 is C14663 (Basic). See [Battery measurement](#battery-measurement) |
+| C30 1 µF + C31 100 nF, new | At U8's BAT pin (VBAT to GND), as the BQ51050B datasheet lists; 0.4 has no capacitor there. C15849 and C14663, both already on the board, so no new fee. **For the layout:** right next to U8 pin 4 |
+| C25 stays 4.7 µF | C19666, rated 16 V *(from distributor listings)*. U8 limits this voltage at 15.5 V at most, so it fits, with little margin |
 | Routing | Tracks re-attached to the smaller pads with short stubs; GPIO18 and +PWR moved away from the board edge (F9) |
 
 ## 3.3 V supply
@@ -98,7 +100,7 @@ Parts that still carry the JLCPCB Extended fee (7, about $21 per order), because
 
 The PCB checks below are for the board **without GPS** and must be repeated after the layout.
 
-DRC 0 errors and 0 unconnected with JLCPCB-style rules (0.127 mm clearance and track, 0.2 mm to edge). Apart from GPS, C2, L1, U3 with R33, R34 and C28, and the battery divider on GPIO1 with C29, schematic and PCB match (only net names differ; the schematic shows Q7's emitter as unconnected, a leftover of the EasyEDA import, while the PCB connects it to VBAT). Check part rotations and the LED polarity in JLCPCB's placement preview before paying.
+DRC 0 errors and 0 unconnected with JLCPCB-style rules (0.127 mm clearance and track, 0.2 mm to edge). Apart from GPS, C2, L1, U3 with R33, R34 and C28, the battery divider on GPIO1 with C29, and C30 and C31, schematic and PCB match (only net names differ). Check part rotations and the LED polarity in JLCPCB's placement preview before paying.
 
 ## Firmware
 

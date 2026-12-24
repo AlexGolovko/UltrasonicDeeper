@@ -16,7 +16,7 @@ A small floating depth finder for fishing. An ESP32 inside a sealed, wirelessly 
 | Android app v0.6.1 | ✅ Works | Live depth, depth map, offline tiles, Room storage |
 | Enclosure (FreeCAD, Ø70 mm, Qi) | ✅ Printed | Newest STLs + G-code for Ender-3 V2 |
 | Own PCB `hardcore-sonar` 0.4 | ✅ Baseline | Last working board (owner's memory); export in `hardware/pcb/hardcore-sonar-0.4/`. GPS drawn but not wired |
-| Own PCB `hardcore-sonar` 0.5 | 🟡 Draft | Schematic has GPS, the cheaper 3.3 V regulator and battery measurement on GPIO1; layout and order files still to do |
+| Own PCB `hardcore-sonar` 0.5 | 🟡 Draft | Schematic has GPS, the cheaper 3.3 V regulator, battery measurement on GPIO1 and the charger output capacitors; layout and order files still to do |
 | PGA460 + 58 kHz transducer | 🟡 Prototype | UART talks to ESP32-C3; no depth reading in water. Dropped in favour of TUSS4470 (Dec 2026) |
 | On-float GPS (`gps.py`) | 🟡 Started | NMEA parser in `firmware/micropython/`, not wired into the firmware |
 | Cloud trips (`cloud/`) | 🟡 Not deployed | Backend + web app in the repo, run on localhost only |
@@ -262,6 +262,8 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 | Keep ESP32-C3, 3.3 V buck-boost regulator + L1, TTP233H and BQ51050B on 0.5 (pay ~$15 Extended fee, ~$21 with GPS) | Free workarounds (LDO, water switch, Qi module + TP4054) cost battery time, need case contacts or hand soldering; owner prefers JLCPCB-assembled board, Dec 2026 | `hardware/pcb/hardcore-sonar-0.5/proposal.md` |
 | 3.3 V regulator on 0.5: **TPS63000** + 2 resistors + 1 capacitor, instead of TPS63001 | Same chip and package at half the price ($0.83 vs $1.62); the small parts are free. An LDO was rejected: its output sags as the battery empties (owner, Dec 2026) | `hardware/pcb/hardcore-sonar-0.5/design.md` |
 | Battery voltage on 0.5: the ESP32-C3's own ADC on **GPIO1** + 100 nF, no fuel gauge chip, no calibration per board | GPIO5 is on ADC2, which Espressif no longer supports on the C3. A MAX17048 is an Extended part (~$3 per order + $1.95 each), and 4–5 battery bars are enough (owner, Dec 2026). Firmware: set `BATTERY = 1` in `pins.py` for 0.5. Not tested; layout still to do | `hardware/pcb/hardcore-sonar-0.5/design.md` |
+| Qi charger output on 0.5: C30 1 µF + C31 100 nF at U8's BAT pin | The BQ51050B datasheet lists them and 0.4 has none. Both parts are already on the board, so no new fee (Dec 2026). Not tested; layout still to do | `hardware/pcb/hardcore-sonar-0.5/design.md` |
+| 0.5 schematic: `LCSC` is the only part number of the JLCPCB-fitted parts brought over from 0.4 | Old supplier fields named other parts than the ones ordered (Dec 2026) | `hardware/pcb/hardcore-sonar-0.5/kicad/` |
 | GPS module: **ATGM336H-6N-74** on 0.5, instead of u-blox SAM-M10Q | About $3 instead of $19, in stock at JLCPCB, runs from the existing 3.3 V rail. Added straight to the 0.5 draft, without a trial module (owner, Dec 2026) | `hardware/pcb/hardcore-sonar-0.5/design.md` |
 | PCB work moves from EasyEDA to KiCad; 0.4 converted with KiCad 9 | KiCad files are text, so changes can be diffed, checked (ERC/DRC) and edited with Claude from the command line (Dec 2026) | `hardware/pcb/hardcore-sonar-0.4/kicad/` |
 | Next board is assembled by the fab (no more hand soldering) | Hand assembly of 0.4 was too much work (Dec 2026) | — |
@@ -341,6 +343,7 @@ UltrasonicDeeper/
 6. Deploy TripService or drop it; point `CLOUD_URL` at a real host.
 7. Faster offline maps (issue #52).
 8. **Security:** move Wi-Fi credentials out of `firmware/micropython/boot.py` into a git-ignored `secrets.py` and change that password. It is in the public history.
+9. **Tech debt, battery safety:** `hardcore-sonar` 0.4 and 0.5 have no low-battery cutoff and no battery temperature check while charging. Cheap fixes: [hardware spec §8](hardware/hardware-spec.md#tech-debt-battery-safety).
 
 ---
 
