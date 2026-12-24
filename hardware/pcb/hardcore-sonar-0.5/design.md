@@ -1,8 +1,8 @@
 # hardcore-sonar 0.5: design
 
-The [0.4](../hardcore-sonar-0.4/design.md) circuit with GPS added and with parts JLCPCB can place from stock. KiCad 9 project and `schematic.pdf` in [`kicad/`](kicad/); order files in [`jlcpcb/`](jlcpcb/) (`gerber-jlcpcb.zip`, `bom-jlcpcb.csv`, `cpl-jlcpcb.csv`); `pcb-render.png` for a quick look.
+The [0.4](../hardcore-sonar-0.4/design.md) power and charging circuit with GPS, a TUSS4470 sonar chip instead of the JSN-SR04T, and parts JLCPCB can place from stock. KiCad 9 project and `schematic.pdf` in [`kicad/`](kicad/); order files in [`jlcpcb/`](jlcpcb/) (`gerber-jlcpcb.zip`, `bom-jlcpcb.csv`, `cpl-jlcpcb.csv`); `pcb-render.png` for a quick look.
 
-> **Do not order yet.** GPS (with its L2 coil), the new C2 value, the new L1 coil, the cheaper U3 with its three small parts, the battery divider on GPIO1 with C29, and the two capacitors at the charger's battery output (C30, C31) are only in the schematic. The PCB, `jlcpcb/` and `pcb-render.png` still show the board without them, and are out of date until the layout is done and the files are exported again.
+> **Do not order yet.** The whole [sonar circuit](#sonar), the four [sockets](#sockets), the single status LED, GPS (with its L2 coil), the new C2 value, the new L1 coil, the cheaper U3 with its three small parts, the battery divider on GPIO1 with C29, and the two capacitors at the charger's battery output (C30, C31) are only in the schematic. The PCB, `jlcpcb/` and `pcb-render.png` still show the board without them, and are out of date until the layout is done and the files are exported again.
 
 Goal and status: [proposal.md](proposal.md), [tasks.md](tasks.md).
 
@@ -22,12 +22,15 @@ Datasheets of the parts new in 0.5: [`datasheets/`](datasheets/README.md). All o
 | C24 1.8 nF + C14 100 pF → C24 1.5 nF + C14 330 pF C0G | C1595 (Preferred) + C1664 (Basic). Same total, 1.83 nF vs 1.9 nF (−4 %, inside the parts' ±10 %) |
 | U7 IRF7343 (dual FET, SOIC-8) → Q8 AO3400A + Q9 AO3401A | C20917 + C15127 (both Basic). Q8 N-FET: G = old U7 pin 2, S = GND, D = Q9 gate. Q9 P-FET: S = VTOUCH, D = +PWR. Same soft power latch; also fixes F11 ([hardware-spec.md §8](../../hardware-spec.md#8-findings-to-check-before-the-next-board)) |
 | Q5, Q7 2N3906S-RTK/PS → MMBT3906 | C7420354 (Preferred). The copper already matches the standard SOT-23 pinout (B-E-C), so no re-routing; the footprint was renumbered |
-| D3 RGB LED (THT) → three single LEDs | D3 red 0603 C2286 (GPIO7), D6 green 0805 C2297 (GPIO6), D7 white 0603 C2290 (GPIO10, replaces blue: no free blue LED). Same pins and resistors. Removes the F10 annular-ring problem |
-| CN2 HY2.0 connector | Not fitted: its pads stay, solder the JSN-SR04T wires straight on |
+| D3 RGB LED (THT) → one red LED | D3 red 0603 C2286, now on GPIO10 with R20. The sonar chip needs GPIO6 and GPIO7, so green and blue are gone. Removes the F10 annular-ring problem |
+| JSN-SR04T and CN2 → TUSS4470 | See [Sonar](#sonar) |
+| GPIO2 and GPIO8 split | On 0.4 they are joined. Now each has its own 10 kΩ pull-up (R40, R12) |
+| DS18B20 on GPIO4 | With its own pull-up R41 (4.7 kΩ, C23162). It no longer shares a pin with the power latch |
 | CD4148WP → 1N4148W | SOD-123, C81598 (Basic) |
 | IRLML2244-VB → AO3401A | Q6, same SOT-23 pinout, C15127 (Basic) |
 | Red LEDs CH1, CH2 → 0603 | KT-0603R, C2286 (Basic) |
-| Headers BAT, QI, BOOT, RESET, H1 | Not fitted (DNP): solder pads for battery, coil and USB wires |
+| BAT and QI headers → JST PH sockets | See [Sockets](#sockets) |
+| Headers BOOT, RESET, H1 | Not fitted (DNP): solder pads, H1 for USB wires |
 | L1 CMP321609UD2R2MT → FNR4020S2R2MT | C167825, 4 × 4 × 2 mm instead of 3.2 × 1.6 mm, so its pads change. The old datasheet gives no saturation current; this coil saturates at 3.4 A worst case, above U3's limit of 1.6–2.0 A |
 | U3 TPS63001 → TPS63000 + R33, R34, C28 | C24966, $0.83 instead of $1.62. Same chip and package, but the voltage is set outside. See [3.3 V supply](#33-v-supply) |
 | U1 SAM-M10Q → ATGM336H-6N-74 | C5804601. The old module was drawn but never wired. See [GPS](#gps) |
@@ -36,6 +39,66 @@ Datasheets of the parts new in 0.5: [`datasheets/`](datasheets/README.md). All o
 | C30 1 µF + C31 100 nF, new | At U8's BAT pin (VBAT to GND), as the BQ51050B datasheet lists; 0.4 has no capacitor there. C15849 and C14663, both already on the board, so no new fee. **For the layout:** right next to U8 pin 4 |
 | C25 stays 4.7 µF | C19666, rated 16 V *(from distributor listings)*. U8 limits this voltage at 15.5 V at most, so it fits, with little margin |
 | Routing | Tracks re-attached to the smaller pads with short stubs; GPIO18 and +PWR moved away from the board edge (F9) |
+
+## Sonar
+
+U9 (TUSS4470) sends a 200 kHz burst into the transducer and gives back the strength of the echo as a voltage, which the ESP32 samples. The circuit is drawn from TI's datasheet and was compared with Open Echo. It is **not bench-tested**.
+
+| Ref | Part | LCSC | Job |
+|---|---|---|---|
+| U9 | TUSS4470TRTJR | C1855776 | Sonar chip: drives the transducer, amplifies the echo |
+| U10, L3, D8 | LM2733XMFX, 10 µH 1.3 A, B5819W | C80169, C16218, C8598 | Boost converter: makes 22 V from `+PWR` |
+| R35, R36, C47 | 220 kΩ, 13 kΩ, 100 pF | C22961, C22797, C14858 | Set it: 1.23 V × (1 + 220 / 13) = 22.05 V. C47 keeps it stable |
+| C39; C40, C46 | 10 µF 25 V; 2 × 10 µF 50 V | C15850; C13585 | Boost input and output |
+| R42, C37, C38 | 10 Ω, 1 µF, 100 nF (both 50 V) | C17903, C28323, C14663 | Smooth U9's 22 V supply (VPWR) |
+| C36, C45 | 2 × 10 µF 50 V | C13585 | Store the energy for each burst (VDRV) |
+| FB2, C41, C42, C43 | Ferrite bead, 1 µF, 100 nF, 10 nF | C1002, C15849, C14663, C57112 | U9's 3.3 V supply (VDD) |
+| R39 + R43, C44 | 2 × 100 Ω, 330 pF 50 V C0G | C17901, C1664 | Bring the echo from S+ to the input INP |
+| C32, C34 | 3.3 nF, 22 nF | C1613, C21122 | Filters for 200 kHz. C33 and C35 beside them are empty, for another frequency later |
+| R37, R38 | 10 kΩ, 33 kΩ | C25804, C4216 | Lower the echo voltage for the ESP32: 3.3 V becomes 2.53 V |
+| R44 | 0 Ω | C21189 | The only link between the sonar ground SGND and GND |
+| TP1–TP7 | Test pads | none | VPWR, VDD, VDRV, VOUT, IO2, OUT3, OUT4 |
+
+| GPIO | Job |
+|---|---|
+| 2 | IO2: the burst |
+| 3 | VOUT: the echo, through R37 / R38 |
+| 5, 6, 7, 8 | SPI: SDO (chip to ESP32), SCLK, SDI (ESP32 to chip), NCS |
+| 4 | DS18B20 |
+| 10 | Status LED D3 |
+
+- **Transmit strength is set in software** (register 0x16). Use at most setting 0xE (19 V) until the bench test shows that 0xF (20 V) works: at worst tolerances 22 V is slightly too low for it.
+- **The boost is near its limit at 3.0 V:** it needs 87 % duty cycle without losses and about 89-90 % with them *(estimate)*. TI guarantees 87 % (93 % typical), so 22 V may sag when the battery is almost empty. Measure it at TP1.
+- **The boost cannot be switched off while listening.** It runs whenever the float is on, so its noise must be measured.
+- **D8:** its 40 V rating is from the JLCPCB listing; the datasheet has not been read.
+- **Strongest echoes are cut flat** above about 3.26 V at VOUT. The pin is safe (2.65 V at most), and depth is hardly affected.
+
+**For the layout:**
+
+- C32, C34, SGND and the cable shield get their own ground area, joined to GND only at R44. The current of every ping flows through R44: place it right next to U9 (pin 14 and the pad) and the ground pads of C36 and C45, with wide copper and vias.
+- INP, INN and VOUT short, away from SPI, IO2, both converters and the antennas.
+- C37 and C38 right at U9's VPWR pin. The boost loop (U10, D8, C40, C46) as small as possible.
+- L3 uses KiCad's footprint for a similar coil (CKCS6028): 6.6 mm across the pads with a 1.8 mm gap, where the drawing gives 6.3 and 2.0 mm. Check or redraw it.
+- Room: about 13 × 14 mm for the chip and 11 × 10 mm for the boost *(estimate)*.
+
+## Sockets
+
+JST PH, 2.0 mm, lying flat, 4.8 mm high. JLCPCB does not fit them, so they add no fee; they are through-hole and soldered at home.
+
+| Ref | Part | Silkscreen title | Pins |
+|---|---|---|---|
+| BAT | S2B-PH-K-S | `BATTERY` | `+`, `−` |
+| QI | S2B-PH-K-S | `QI` | none, no polarity |
+| TEMP | S3B-PH-K-S | `TEMP` | `3V3 DQ GND` |
+| SONAR | S4B-PH-K-S | `SONAR` | `S+ SH SH S-` (SH = cable shield) |
+
+**Warnings:**
+
+- **Up to 40 V peak to peak at `S+` and `S-` while pinging.** Both are driven and neither is ground: never connect one to ground, and do not touch them.
+- **The battery and coil plugs fit each other's socket.** Swapped, the battery ends up on the charger's coil input; treat that as dangerous. In the layout, put BAT and QI on different edges, QI next to U8, and cut each lead so it reaches only its own socket. A 2-pin plug may also go into TEMP or SONAR.
+- **Battery polarity:** sellers wire PH plugs both ways. Check with a multimeter before the first connection of every battery.
+- **Battery:** buy a protected pack with leads already on it. Never solder to the cell. Plug it in last, after the tests on a bench supply.
+- "PH2.0" clone plugs may not fit JST sockets. Buy sockets and leads as a set.
 
 ## 3.3 V supply
 
@@ -86,7 +149,7 @@ L2 must pass the antenna's supply current but block the GPS signal, so the signa
 
 ## Parts that still pay the Extended fee
 
-Parts that still carry the JLCPCB Extended fee (7, about $21 per order), because no free part can do the job (JLCPCB catalogue checked again 24 Dec 2026):
+Parts that still carry the JLCPCB Extended fee (10, about $30 per order), because no free part can do the job (JLCPCB catalogue checked again 24 Dec 2026):
 
 | Part | Why no free alternative |
 |---|---|
@@ -95,17 +158,19 @@ Parts that still carry the JLCPCB Extended fee (7, about $21 per order), because
 | U5 TTP233H (C2890349) | Only free alternative is a push button, which does not suit a sealed float |
 | U8 BQ51050B (C133307) | No Qi receiver is free |
 | U1 ATGM336H-6N-74 (C5804601), J1 (C88374) | GPS module and its antenna socket. No GPS module or RF socket is free |
+| U9 TUSS4470 (C1855776) | The sonar chip itself. Only 642 in stock on 24 Dec 2026: check again right before ordering |
+| U10 LM2733X (C80169) + L3 10 µH (C16218) | The 22 V supply. No free 10 µH coil was found that carries enough current |
 
 ## Checks
 
-The PCB checks below are for the board **without GPS** and must be repeated after the layout.
+The PCB checks below are for the board **without GPS and without the sonar circuit** and must be repeated after the layout.
 
-DRC 0 errors and 0 unconnected with JLCPCB-style rules (0.127 mm clearance and track, 0.2 mm to edge). Apart from GPS, C2, L1, U3 with R33, R34 and C28, the battery divider on GPIO1 with C29, and C30 and C31, schematic and PCB match (only net names differ). Check part rotations and the LED polarity in JLCPCB's placement preview before paying.
+DRC 0 errors and 0 unconnected with JLCPCB-style rules (0.127 mm clearance and track, 0.2 mm to edge). Apart from the sonar circuit, the sockets, the LEDs, GPS, C2, L1, U3 with R33, R34 and C28, the battery divider on GPIO1 with C29, and C30 and C31, schematic and PCB match (only net names differ). Check part rotations and the LED polarity in JLCPCB's placement preview before paying.
 
 ## Firmware
 
-No change needed for depth.
+**Do not flash the current firmware on this board.** It is written for the JSN-SR04T and drives pins that now belong to the sonar chip. 0.5 needs new firmware for the TUSS4470, which is a separate change and does not exist yet.
 
-**Before flashing a 0.5 board, set `BATTERY = 1` in `pins.py`.** The default, 5, is for the XIAO floats. On GPIO1, `battery.py` uses the factory-calibrated `ADC.read_uv()` × 2, without the 0.9237 factor. Not tested on a board yet.
+The battery is on GPIO1. In today's MicroPython code that is `BATTERY = 1` in `pins.py` (the default, 5, is for the XIAO floats); the new firmware is planned in Rust and must do the same. On GPIO1, `battery.py` uses the factory-calibrated `ADC.read_uv()` × 2, without the 0.9237 factor. Not tested on a board yet.
 
-GPS is not used yet: that needs its own change. The LEDs keep their pins (red GPIO7, green GPIO6, white GPIO10). `pins.py` still calls GPIO10 `BLUE`, which now lights the white LED.
+GPS is not used yet: that needs its own change. The only LED the firmware controls is the red D3 on GPIO10.

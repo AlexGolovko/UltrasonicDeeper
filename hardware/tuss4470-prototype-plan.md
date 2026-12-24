@@ -1,39 +1,39 @@
 # Plan for the TUSS4470 sonar prototype
 
-22 December 2026. Part numbers, calculations and circuit rules are in [hardware-spec.md §7](hardware-spec.md#7-goal-hardware-next-generation-05--tuss4470).
+22 December 2026, updated 24 December 2026. Part numbers, calculations and circuit rules are in [hardware-spec.md §7](hardware-spec.md#7-goal-hardware-next-generation-05--tuss4470).
 
 ## Goal
 
-The next prototype is our own factory-assembled board that measures depth in water with a TUSS4470 and a 200 kHz transducer, and sends the whole echo to the phone. The project is in the design stage: drawing the board and writing firmware start only when the owner says go.
+The next prototype is our own factory-assembled board that measures depth in water with a TUSS4470 and a 200 kHz transducer, and sends the whole echo to the phone. The board is `hardcore-sonar` 0.5 itself. Its schematic is drawn; the layout and the firmware are the next, separate steps.
 
 The prototype is done when:
 
 - Depth agrees with a weighted line from 1 m down to at least 10 m *(10 m is a proposal)*.
 - The shallowest reliable reading is between 0.5 and 1 m.
 - The phone shows the raw echo picture, at 5 or more pings per second *(proposal; the design aims for 10)*.
-- Nothing on it was soldered at home.
+- Only wires and through-hole sockets were soldered at home.
 
-Automatic fish marks, GPS and switching on in water are not part of this prototype. The board only reserves GPIO20 and GPIO21 for GPS.
+Automatic fish marks and switching on in water are not part of this prototype. The board carries a GPS module on GPIO20 and GPIO21, but sending the position to the phone is a separate change.
 
 ## Decisions
 
-The chip, frequency, voltages and firmware language are settled. The transducer model is not.
+The chip, frequency, voltages and firmware language are settled. The transducer has a first choice and a backup, but is not ordered.
 
 | Topic | Decision | Why |
 |---|---|---|
 | Sonar chip | TUSS4470 (LCSC C1855776) | Gives the full echo, needs no transformer, and works in water in the [Open Echo](https://github.com/Neumi/open_echo) project |
-| Board | Our own, based on hardcore-sonar 0.5 | Keeps our Qi charging, touch switch and ESP32-C3 |
+| Board | hardcore-sonar 0.5 itself, with no way back to the JSN-SR04T | Keeps our Qi charging, touch switch, ESP32-C3 and GPS |
 | Frequency | 200 kHz | Small transducer, fine detail, short blind zone |
 | Transmit supply | 22 V boost, LM2733X (C80169) | One battery cell can't reliably feed Open Echo's 34 V |
 | Transmit strength | Set in software, saved in ESP32 flash | The chip forgets it at power-off |
 | Chip supply | 3.3 V through a ferrite bead (C1002) with 1 µF, 100 nF and 10 nF | Keeps converter noise out of the echo |
 | Echo input | VOUT through 10 kΩ / 33 kΩ to GPIO3 | The chip gives up to 3.3 V, the ESP32-C3 measures up to 2.5 V |
 | Firmware | Rust, `esp-idf-hal` and `esp-idf-svc` | Fast enough sampling, and the owner wants to try it |
-| Assembly | All by JLCPCB, plug-in connectors for the rest | No soldering at home |
+| Assembly | JLCPCB fits all parts except four JST PH 2.0 mm through-hole sockets, which the owner solders | Simple soldering is fine and saves about $3 per socket type and order |
 
 ## Board design
 
-The board keeps the power and Wi-Fi parts of hardcore-sonar 0.5 and adds a 22 V boost, the TUSS4470 and a transducer connector.
+The board keeps the power, Wi-Fi and GPS parts of hardcore-sonar 0.5 and adds a 22 V boost, the TUSS4470 and four sockets: `BATTERY`, `QI`, `TEMP` and `SONAR`.
 
 ```mermaid
 flowchart TD
@@ -46,7 +46,7 @@ flowchart TD
     BOOST -->|22 V| TUSS
     ESP -->|SPI, burst on GPIO2| TUSS
     TUSS -->|echo on GPIO3| ESP
-    TUSS <-->|pulse, echo| TR["NEW: 200 kHz transducer<br>model still open"]
+    TUSS <-->|pulse, echo| TR["NEW: 200 kHz transducer<br>plugs in"]
     ESP -->|Wi-Fi, only after listening| PHONE["Phone"]
 ```
 
@@ -63,7 +63,7 @@ One ping takes about 100 ms at 10 pings per second. The chip sends a 0.1 ms burs
 | 9 | BOOT |
 | 10 | Status LED |
 | 18, 19 | USB |
-| 20, 21 | Reserved for GPS |
+| 20, 21 | GPS module |
 
 The JSN-SR04T connector and two of the three status LEDs are removed. The filter capacitors for 200 kHz are 3.3 nF (CFLT) and 22 nF (CINN), each with a spare empty footprint beside it.
 
@@ -95,7 +95,7 @@ Each step ends with a check, and the next one starts only when it passes.
 
 1. **Settle the design.** Choose the transducer, battery, connectors and size limits. *Check: no open question below still blocks the schematic.*
 2. **Try the ESP32-C3 alone.** On the XIAO board we have, run Wi-Fi, the websocket and fast sampling together in Rust. *Check: 10 blocks of 2,250 samples per second reach the phone, with none lost for 10 minutes.*
-3. **Draw the schematic.** Add the sonar circuit to a copy of 0.5 in KiCad, drawn from TI's datasheet. Store the datasheets of the new parts in the new board's `datasheets/` folder. *Check: KiCad's electrical rule check is clean and every part is in stock at JLCPCB.*
+3. **Draw the schematic.** Add the sonar circuit to 0.5 in KiCad, drawn from TI's datasheet. Store the datasheets of the new parts in 0.5's `datasheets/` folder. *Check: KiCad's electrical rule check shows no new errors and every part is in stock at JLCPCB.* **Done 24 December 2026;** 32 older errors remain in the rest of the drawing.
 4. **Lay out the board.** Keep the echo path short and far from the converters and the antenna. *Check: the design rule check is clean and the board fits the body in Fusion.*
 5. **Order from JLCPCB.** The owner approves the price and pays. *Check: part rotations look right in the placement preview.*
 6. **Test on the bench.** Measure the 3.3 V and 22 V supplies, talk to the chip over SPI, and record the noise with Wi-Fi on and off. *Check: the chip answers and Wi-Fi adds no visible false echoes.*
@@ -106,13 +106,13 @@ Step 2 needs no new hardware, so it can run while the transducer is being source
 
 ## Open questions
 
-The first four block the schematic or the layout; the transducer matters most.
+The first three should be settled before the board is ordered; the transducer matters most.
 
-- [ ] **Which transducer?** The goal is the 200 kHz one of about €25 from the Open Echo list. The backup is the Deep Minds BBDM-200K-UW (14° beam, 30 g); its maker has been asked for size, depth range, voltage and price.
-- [ ] **How big is the battery?** Eight hours needs about 1,000 to 1,400 mAh. This is an estimate; measuring the current of the 0.4 board would settle it.
+- [ ] **Which transducer?** The first choice is the 200 kHz "Cheap Bathymetry" type of about €25 from the Open Echo list; its size, weight and maximum voltage are not known yet. The backup is the Deep Minds BBDM-200K-UW (14° beam, 30 g); its maker has been asked for size, depth range, voltage and price.
+- [ ] **How big is the battery?** Eight hours needs about 1,250 to 1,600 mAh. This is an estimate; measuring the current of the 0.4 board would settle it.
 - [ ] **Are 60 g and 70 mm the right limits?** Both are proposals. A 30 g transducer alone uses half the weight.
-- [ ] **Which connectors?** The transducer, battery and Qi coil each need one that JLCPCB can fit and that comes with ready-made leads.
-- [ ] **Do we want a 40 kHz test with the old JSN-SR04T probe?** It needs a second set of filter capacitors with plug-on jumpers. Recommendation: skip it.
+- [x] **Which connectors?** JST PH 2.0 mm through-hole sockets, soldered at home (owner, 24 December 2026).
+- [x] **Do we want a 40 kHz test with the old JSN-SR04T probe?** No. The board has no jumpers for it, only empty spare footprints.
 - [ ] **What does the echo message look like?** One ping is about 2.2 KB. This can wait until step 8.
 
 ## Risks
@@ -122,10 +122,10 @@ The biggest risk is electrical noise hiding weak echoes. Nothing in this design 
 | Risk | What we do about it |
 |---|---|
 | Wi-Fi or the converters add noise to the echo | Send data only after listening, filter the chip supply, compare several pings, measure in step 6 |
-| No light 200 kHz transducer can be bought | Ask suppliers before drawing the board; a bare disc sealed in epoxy is the last resort, because it needs soldering |
+| No light 200 kHz transducer can be bought | Ask suppliers before ordering the board; a bare disc sealed in epoxy is the last resort, because it needs experiments |
 | The transducer rings too long to see 0.5 m | Lower the transmit strength in shallow water; accept 1 m if needed |
 | 22 V sags when the battery is nearly empty | At 3.0 V the boost is at its guaranteed limit, so run a lower transmit voltage or switch off earlier |
 | The parts don't fit on 0.5 | Use the space of the removed JSN-SR04T connector and the bottom side; check early in step 4 |
-| JLCPCB's fees add up | About $39 per order if all 13 Extended parts stay, at $3 each *(calculated)*; swap for Basic parts where possible |
-| Open Echo has no licence file | Draw the circuit from TI's datasheet, or ask its author |
+| JLCPCB's fees add up | About $30 per order for 10 Extended parts, at $3 each *(calculated)*. The other parts were already swapped for free ones |
+| Open Echo has no licence file | The circuit is drawn from TI's datasheet; Open Echo was only used to compare |
 | First project in Rust | Step 2 finds problems before any money is spent on the board |

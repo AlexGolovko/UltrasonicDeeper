@@ -14,26 +14,42 @@
 - [x] Battery divider moved from GPIO5 to GPIO1, plus C29, in the schematic
 - [x] Q7's emitter joined to VBAT in the schematic (the PCB already had it)
 - [x] C30 and C31 added at U8's battery output in the schematic
+- [x] TUSS4470 sonar circuit in the schematic instead of the JSN-SR04T: 22 V boost, filters, echo divider, test pads, new pin plan, one status LED
+- [x] JST PH sockets BAT, QI, TEMP and SONAR in the schematic
+- [x] KiCad's electrical rule check: no new errors from the sonar circuit (32 older ones remain, 38 before)
 - [x] Old supplier fields removed (`LCSC` is the only part number), and the leftover GPIO5 label
 
 ## Before ordering
 
+- [ ] Place and route the sonar circuit and the four sockets, following the layout notes in [design.md](design.md#sonar); check L3's footprint; print the socket texts; remove CN2, D6, D7, R21 and R23
 - [ ] Place and route the GPS parts, and update C2, L1 (new, larger pads) and U3 on the PCB, with R33, R34 and C28 right next to U3; route the battery divider to GPIO1 with C29 next to U2's GPIO1 pin; place C30 and C31 right next to U8's BAT pin (4); print `GPS` and `WIFI` next to the antenna sockets
 - [ ] DRC again, then export new Gerber, BOM, CPL and `pcb-render.png`
 - [ ] Upload `jlcpcb/` files and check every part's rotation and the LED polarity in JLCPCB's placement preview; check U1 and J1 with extra care
-- [ ] Check the quote: 7 Extended parts, about $21 fee per order
+- [ ] Check the quote: 10 Extended parts, about $30 fee per order; check U9's stock again
+- [ ] Choose the 200 kHz transducer, and buy the sockets with matching leads as a set
 - [ ] Choose and order an active GPS antenna: about 18 × 18 mm, 3.3 V, U.FL / IPEX-1 / MHF I plug
 
 ## After the boards arrive
 
+Do the first tests on a bench supply with a current limit. The battery goes in last.
+
 - [ ] **First:** measure the 3.3 V rail; expect 3.2–3.45 V. Then with Wi-Fi on, at 3.0 V and 4.2 V battery input and on USB: it must stay within 3.0–3.6 V and the ESP32 must not restart
-- [ ] Solder battery, Qi coil and JSN-SR04T wires
-- [ ] Set `BATTERY = 1` in `firmware/micropython/pins.py`, flash the firmware and check touch wake, power latch, LEDs
+- [ ] Solder the four sockets. Check the battery lead's polarity with a multimeter before plugging it in
+- [ ] Flash the new TUSS4470 firmware (separate change; **not** the JSN firmware), which reads the battery on GPIO1, and check touch wake, power latch and the status LED
 - [ ] Battery reading: with Wi-Fi on, within ±0.15 V of a multimeter at 3.0, 3.7 and 4.2 V, with no calibration. On USB, GPIO1 itself is at about 2.5 V
 - [ ] Test Qi charging (C24/C14 and R26/R29 values changed slightly): about 0.5 A at 3.7 V without repeated stops and restarts, and the battery ends at or below 4.25 V
 - [ ] USB with the battery at 3.7 V and no Qi pad: no charging current into the battery. Unplug USB: the float keeps running
 - [ ] Measure current draw (needed for the battery choice in §7)
-- [ ] Depth test in water
+- [ ] Depth test in water (needs the new firmware)
+
+### Sonar
+
+- [ ] 22 V at TP1 with 3.0 V and 4.2 V input, also at start-up: L3 and U10 stay cool, no restarts
+- [ ] VDD at TP2: at least 3.1 V with Wi-Fi on
+- [ ] The chip answers on SPI
+- [ ] VDRV at TP3 follows its setting; find out whether 0xF works
+- [ ] Noise at VOUT (TP4) with the transducer connected but silent, and with Wi-Fi on
+- [ ] Echo from a wall of a water tank at a known distance
 
 ### GPS
 
@@ -42,8 +58,4 @@
 - [ ] Outdoors, 5 cold starts: position within 60 s each time
 - [ ] Antenna unplugged, then shorted: GPS reports `ANTENNA OPEN`, then `ANTENNA SHORT`, and the float keeps running
 - [ ] GPS current: compare with the 52 mA estimate; zero when the float is off
-- [ ] 30 minutes outdoors with the app: depth still arrives about 5 times per second
-
-## Optional
-
-- [ ] Rename `BLUE` to `WHITE` in `firmware/micropython/pins.py` and `boot.py`
+- [ ] 30 minutes outdoors with the app: depth still arrives about 5 times per second (needs the new firmware)

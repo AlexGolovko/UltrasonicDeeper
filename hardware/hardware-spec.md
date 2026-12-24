@@ -3,7 +3,7 @@
 What the float hardware is today and what the next float must be.
 
 - **Baseline: `hardcore-sonar` 0.4** is the last working board (owner, Dec 2026). Every new board starts from it. Its EasyEDA export is stored in [`pcb/hardcore-sonar-0.4/`](pcb/hardcore-sonar-0.4/).
-- **Next generation: TUSS4470 instead of PGA460** (decided Dec 2026), added to the 0.5 board; requirements in §7. The PGA-460 prototype (§4) is kept for reference. Part numbers and GPIO pins are taken from the EasyEDA sources (BOM and schematic netlist, read 18 Dec 2026) and from `firmware/`. Anything not read from a source is marked *(guess)* or *(to verify)*.
+- **Next generation: TUSS4470 instead of PGA460** (decided Dec 2026), now in the schematic of the 0.5 board; requirements in §7. The PGA-460 prototype (§4) is kept for reference. Part numbers and GPIO pins are taken from the EasyEDA sources (BOM and schematic netlist, read 18 Dec 2026) and from `firmware/`. Anything not read from a source is marked *(guess)* or *(to verify)*.
 
 Back to the knowledge base: [README](../README.md).
 
@@ -28,13 +28,13 @@ The owner remembers 0.4 as the latest working version, so it is the baseline.
 ## 2. hardcore-sonar 0.4 and 0.5
 
 - **0.4** ([details](pcb/hardcore-sonar-0.4/proposal.md)): the last working float board (Apr 2024). It has an ESP32-C3-WROOM-02U, a JSN-SR04T, Qi charging and touch wake, was hand-soldered and worked in water, and is the baseline for every new board.
-- **0.5** ([details](pcb/hardcore-sonar-0.5/proposal.md)): the same circuit with 0603 and free JLCPCB parts, so JLCPCB can assemble it, plus an ATGM336H-6N-74 GPS module (7 fee parts in total). The battery is measured on GPIO1 instead of GPIO5. Still a draft: GPS and the battery change are in the schematic only, and the PCB and order files must be updated before ordering.
+- **0.5** ([details](pcb/hardcore-sonar-0.5/proposal.md)): the same power and charging circuit with 0603 and free JLCPCB parts, so JLCPCB can assemble it, plus an ATGM336H-6N-74 GPS module and a TUSS4470 sonar chip instead of the JSN-SR04T (10 fee parts in total). The battery is measured on GPIO1 instead of GPIO5. It needs new firmware; the JSN firmware must not be flashed on it. Still a draft: the sonar, GPS and battery changes are in the schematic only, and the PCB and order files must be updated before ordering.
 
 ---
 
 ## 3. Firmware pin map vs boards
 
-`firmware/micropython/pins.py` and `sonicSensorA19.py` match **hardcore-sonar 0.4** pin for pin (latch GPIO0, TRIG 3, ECHO 4, ADC 5, LEDs 10/6/7). The README heading "XIAO ESP32-C3" for that table is therefore misleading: the XIAO does not break out GPIO0.
+`firmware/micropython/pins.py` and `sonicSensorA19.py` match **hardcore-sonar 0.4** pin for pin (latch GPIO0, TRIG 3, ECHO 4, ADC 5, LEDs 10/6/7). They do **not** match 0.5, whose pins are in [§7](#gpio-plan-as-in-the-05-schematic). The README heading "XIAO ESP32-C3" for that table is therefore misleading: the XIAO does not break out GPIO0.
 
 | Function | Firmware GPIO | hardcore-sonar 0.4 | Note |
 |---|---|---|---|
@@ -125,7 +125,7 @@ Depth math and filtering are in the README section "Sensors & depth measurement"
 
 ## 7. Goal hardware (next generation: 0.5 + TUSS4470)
 
-The next sonar board is `hardcore-sonar` 0.5 with a TI **TUSS4470** sonar front end on board. It replaces the PGA460 plan (decision: README, Dec 2026). The circuit follows the [Open Echo](https://github.com/Neumi/open_echo) shield v3.2 (commit `870501d`), changed where a 1-cell battery and an ESP32-C3 need it. Nothing here is tested yet. *(proposal)* and *(estimate)* mark what is not from a source.
+The next sonar board is `hardcore-sonar` 0.5 with a TI **TUSS4470** sonar front end on board. It replaces the PGA460 plan (decision: README, Dec 2026). The circuit is in the [0.5 schematic](pcb/hardcore-sonar-0.5/design.md#sonar), drawn from TI's datasheet for a 1-cell battery and an ESP32-C3, and compared with the [Open Echo](https://github.com/Neumi/open_echo) shield v3.2 (commit `870501d`). Nothing here is tested yet. *(proposal)* and *(estimate)* mark what is not from a source.
 
 ### Requirements
 
@@ -144,15 +144,15 @@ The next sonar board is `hardcore-sonar` 0.5 with a TI **TUSS4470** sonar front 
 
 | # | Rule | Why |
 |---|---|---|
-| S1 | **200 kHz water transducer** (owner, Dec 2026; dual-band wanted later if a small one exists). Model still open, see the options below. Frequency sets the filter capacitors: 200 kHz = CFLT 3.3 nF + CINN 22 nF; 40 kHz = 15 nF + 100 nF (Open Echo values) | Wrong values give weak, noisy echoes. Leave a second, empty footprint in parallel for each |
-| S2 | **Boost `+PWR` to about 22 V, not 34 V.** LM2733X (C80169), R4 374 kΩ, R7 22 kΩ → 22.1 V | From a 3.0 V cell, 34 V needs about 91 % duty cycle; the LM2733X only guarantees 87 %. 22 V needs about 87 %. Open Echo's > 50 m tests ran at 15–20 V |
+| S1 | **200 kHz water transducer** (owner, Dec 2026; dual-band wanted later if a small one exists). First choice is the "Cheap Bathymetry" type, backup the BBDM-200K-UW; not ordered yet, see the options below. Frequency sets the filter capacitors: 200 kHz = CFLT 3.3 nF + CINN 22 nF; 40 kHz = 15 nF + 100 nF (Open Echo values) | Wrong values give weak, noisy echoes. 0.5 has a second, empty footprint in parallel for each (C33, C35) |
+| S2 | **Boost `+PWR` to about 22 V, not 34 V.** LM2733X (C80169), R35 220 kΩ, R36 13 kΩ → 22.05 V | From a 3.0 V cell, 34 V needs about 91 % duty cycle; the LM2733X only guarantees 87 %. 22 V needs about 87 % without losses, about 89-90 % with them *(estimate)*, so it may sag on an almost empty battery. Open Echo's > 50 m tests ran at 15–20 V |
 | S3 | **Use the TUSS4470's internal VDRV regulator (5–20 V).** Leave out Open Echo's J2 / R5 / D1 path, and J1 / J8 | VPWR must stay above VDRV + 0.3 V; drive voltage is then set in software. The chip forgets it at power-off, so the firmware stores the value in ESP32 flash and writes register 0x16 (VDRV_CTRL, 5 V + n) at every start |
-| S4 | VDRV reservoir 10 µF 50 V; VPWR 1 µF + 100 nF close to the pin | Burst energy |
+| S4 | VDRV reservoir 2 × 10 µF 50 V (they lose much of their capacity at 20 V); VPWR 1 µF + 100 nF close to the pin | Burst energy |
 | S5 | **VDD = 3.3 V through a ferrite bead** (600 Ω at 100 MHz, 0603, C1002) with filter capacitors 1 µF + 100 nF + 10 nF at the pin (owner, Dec 2026) | VDD range is 3.1–5.5 V. TI recommends an LDO and says a noisy VDD raises the noise floor. Our 3.3 V comes from a switching TPS63000, and the cell is too low to feed a 3.3 V LDO |
-| S6 | **VOUT → 10 kΩ / 33 kΩ divider → an ADC1 pin** *(proposal)* | VOUT swings to 3.3 V, the C3's ADC measures to 2.5 V. ADC1 is GPIO0–4 only |
-| S7 | INP from OUTA through 200 Ω + 330 pF **100 V** C0G (C113820; Open Echo's own C54916693 was not found at JLCPCB) | Sees the full transmit voltage |
-| S8 | Transducer connector: SIG+, SIG−, SHIELD. Replaces CN2 | Up to 40 V peak-to-peak across it; both signal wires are driven, neither is ground |
-| S9 | Transducer ground (SGND, CFLT, CINN, shield) as its own area, joined to GND at one point | TI layout guideline; Open Echo uses a 0 Ω link |
+| S6 | **VOUT → 10 kΩ / 33 kΩ divider → GPIO3** (owner, Dec 2026) | VOUT is taken to swing to 3.3 V, the C3's ADC measures to 2.5 V. Only the very strongest echoes are cut flat. ADC1 is GPIO0–4 only |
+| S7 | INP from OUTA through 200 Ω (2 × 100 Ω, C17901) + 330 pF 50 V C0G (C1664) | Sees the full transmit voltage |
+| S8 | Transducer socket `SONAR`, JST PH with 4 pins: S+, SH, SH, S− (SH = shield). Replaces CN2 | Up to 40 V peak-to-peak across it; both signal wires are driven, neither is ground |
+| S9 | Transducer ground (SGND, CFLT, CINN, shield) as its own area, joined to GND at one point | TI layout guideline; 0.5 uses a 0 Ω link (R44), like Open Echo |
 | S10 | Keep INP / INN / VOUT short and away from SPI, IO2, both switching converters and the U.FL antenna | The input detects microvolts |
 
 ### Transducer options
@@ -180,15 +180,16 @@ Benchmark: Deeper PRO+ is 65 mm, 100 g, 290 kHz at 15° plus 90 kHz at 55°, 0.5
 
 Dual band also costs board parts: the filter capacitors must be switched between bands. The spare S1 footprints allow a different single band, not switching.
 
-**No soldering at home** (owner, Dec 2026). This applies to the whole sonar board:
-- Transducer, battery and Qi coil plug in through factory-fitted connectors; buy them with matching leads *(connector types still to choose)*.
+**Only simple soldering at home** (owner, 24 Dec 2026): wires and through-hole sockets are fine, small surface-mount parts are not. This applies to the whole sonar board:
+- Battery, Qi coil, temperature probe and transducer plug into JST PH 2.0 mm through-hole sockets (`BATTERY`, `QI`, `TEMP`, `SONAR`), which the owner solders. This saves about $3 per socket type and order. Buy sockets and leads as a set, and the battery with leads already on it.
+- The battery and coil plugs fit each other's socket, and up to 40 V is on `S+` and `S−` while pinging: see the [warnings](pcb/hardcore-sonar-0.5/design.md#sockets).
 - GPS is a module fitted by JLCPCB (ATGM336H-6N-74); its antenna plugs in.
-- Changing the filter capacitors for a 40 kHz test must not need soldering: fit both sets and select with plug-on jumpers, or skip the 40 kHz test *(open)*.
+- No 40 kHz test is planned, so there are no jumpers for it.
 - A bare piezo disc needs soldering and potting, so it is a last resort.
 
-### GPIO plan *(proposal)*
+### GPIO plan (as in the 0.5 schematic)
 
-| GPIO | 0.5 today | With TUSS4470 | Note |
+| GPIO | 0.5 before the TUSS4470 | With TUSS4470 | Note |
 |---|---|---|---|
 | 0 | Power latch | Power latch | unchanged |
 | 1 | Battery ADC (schematic only) | Battery ADC | Moved off GPIO5: ADC2 is not reliable on the C3 (F3) |
@@ -200,29 +201,25 @@ Dual band also costs board parts: the filter capacitors must be switched between
 | 7 | LED red | SPI SDI ← MCU | |
 | 8 | strap | **SPI NCS** | 10 kΩ pull-up suits both: strap high, chip deselected |
 | 9 | BOOT | BOOT | unchanged |
-| 10 | LED blue | One status LED | RGB LED drops to one colour |
+| 10 | LED white | One status LED, red (D3) | Three LEDs drop to one |
 | 18 / 19 | USB | USB | unchanged |
 | 20 / 21 | GPS (UART) | GPS (UART) | unchanged |
 
-Only IO2 is needed for the burst if the chip runs in IO_MODE 3; tie IO1 to a fixed level. OUT3 and OUT4 go to test pads. The boost enable is pulled to 3.3 V, so the boost is on whenever the board is on.
+Only IO2 is needed for the burst if the chip runs in IO_MODE 3; IO1 is tied to VDD. OUT3 and OUT4 go to test pads. The boost enable is tied to the boost input (`+PWR`), so the boost is on whenever the board is on.
 
-### Added parts (stock at JLCPCB, 21 Dec 2026)
+### Added parts (stock at JLCPCB, 24 Dec 2026)
 
 | Part | LCSC | Stock | Type |
 |---|---|---|---|
-| TUSS4470TRTJR, QFN-20 4 × 4 mm | C1855776 | 3,704 | Extended |
-| LM2733XMFX boost, SOT-23-5 | C80169 | 5,493 | Extended |
-| 10 µH 1.3 A shielded inductor | C16218 | 1,412 | Extended |
-| PMEG6010ELR Schottky (boost diode) | C179432 | 2,300 | Extended |
-| 10 µF 50 V X7R 1210 (boost output, VDRV) | C49326815 | 1,734 | Extended |
-| 330 pF 100 V C0G 0805 | C113820 | 70,845 | Extended |
-| Ferrite bead GZ1608D601TF 600 Ω 0603 | C1002 | 766,907 | Basic |
-| 22 kΩ / 3.3 nF / 22 nF 0603 | C31850 / C1613 / C21122 | > 400k | Basic |
-| 200 Ω 1206, 374 kΩ 0603 | C25361 / C25815 | 216k / 3,525 | Extended |
+| TUSS4470TRTJR, QFN-20 4 × 4 mm | C1855776 | 642 | Extended |
+| LM2733XMFX boost, SOT-23-5 | C80169 | 8,414 | Extended |
+| 10 µH 1.3 A shielded inductor | C16218 | 1,380 | Extended |
+| B5819W Schottky, 40 V 1 A (boost diode) | C8598 | in stock | no fee |
+| 10 µF 50 V 1206, 4 pieces (boost output, VDRV) | C13585 | in stock | no fee |
 
-Removed from 0.5: JSN-SR04T connector CN2 (pads only on 0.5), LEDs D6 and D7 with R21 and R23. D3 moves from GPIO7 to GPIO10.
+All other added parts are free of the fee too; the full list is in the [0.5 design](pcb/hardcore-sonar-0.5/design.md#sonar). The three Extended parts bring 0.5 to 10 fee parts, about $30 per order. U9's stock fell from 3,704 to 642 in three days: check it again right before ordering.
 
-Only the parts marked Extended carry JLCPCB's per-part fee; swap them for Basic parts where one exists, as was done on 0.5.
+Removed from 0.5: JSN-SR04T connector CN2, LEDs D6 and D7 with R21 and R23. D3 moves from GPIO7 to GPIO10.
 
 **Space:** on the Open Echo board the TUSS4470 part spans about 13 × 14 mm and the boost about 11 × 10 mm. The CN2 corner and the centre of 0.5 give part of that; the rest needs moving parts or using the bottom side *(estimate, check in KiCad)*.
 
@@ -236,9 +233,9 @@ Only the parts marked Extended carry JLCPCB's per-part fee; swap them for Basic 
 ### Before the PCB is ordered
 
 1. Transducer chosen: frequency, diameter, weight, capacitance, maximum voltage.
-2. **Licence:** the Open Echo repo has no licence file, so its files can't be assumed free to copy. Ask the author, or draw the circuit fresh from TI's TUSS4470 datasheet.
-3. Test pads for VPWR, VDRV, VOUT, VDD, IO2, OUT3 and OUT4.
-4. ERC and DRC clean.
+2. **Licence:** the Open Echo repo has no licence file, so its files can't be assumed free to copy. Done: the circuit is drawn from TI's TUSS4470 datasheet.
+3. Test pads for VPWR, VDRV, VOUT, VDD, IO2, OUT3 and OUT4. Done in the schematic (TP1–TP7).
+4. PCB layout of the sonar circuit and sockets, then DRC clean. The electrical check (ERC) shows no errors from the sonar circuit; 32 older ones remain.
 
 ### Power budget (estimate, nothing measured)
 
