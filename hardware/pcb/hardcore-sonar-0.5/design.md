@@ -76,6 +76,7 @@ U9 (TUSS4470) sends a 200 kHz burst into the transducer and gives back the stren
 | C49 | 100 pF | C14858 | Small noise filter on the echo line, at the ESP32 pin |
 | R44 | 0 Ω | C21189 | The only link between the sonar ground SGND and GND |
 | TP1–TP7 | Test pads | none | VPWR, VDD, VDRV, VOUT, IO2, OUT3, OUT4 |
+| TP8–TP13 | Test holes (TP11: pad) | none | VBAT, VTOUCH, 3V3, RECT, GND, GND. Printed with these names, not TP numbers |
 
 | GPIO | Job |
 |---|---|
@@ -221,19 +222,54 @@ Compared with the datasheet drawings (Dec 2026), not yet with real parts:
 
 The project's own footprints are in `kicad/hardcore-sonar.pretty`.
 
-Seven loose test pads from the old board (`Pad_gge…`) are not in the schematic. Positions are in mm from the board centre, x to the right, y down:
+Seven loose test pads from the old board (`Pad_gge…`) are not in the schematic. Positions are in mm from the board centre, x to the right, y down. TX and RX are where they are now, the removed pads where they were:
 
 | Pad | Net | Position | Decision |
 |---|---|---|---|
-| 19443 | TX | 13.2, −17.8 | Keep: the only easy way to reach the GPS serial line |
-| 19440 | RX | 13.1, −16.3 | Keep, same reason |
+| 19443 | TX | 6.7, −3.5 | Keep: the only easy way to reach the GPS serial line |
+| 19440 | RX | 4.4, −4.0 | Keep, same reason |
 | 19485 | +PWR | −28.6, −9.8 | Remove: also on H1, and too close to the edge |
 | 19482 | +3.3V | −14.2, −4.1 | Remove: also on TEMP, `3V3` |
-| 19479 | VBAT | 14.2, 12.3 | Remove: also on BAT, `+` |
+| 19479 | VBAT | 14.2, 12.3 | Remove. Not on BAT, `+`: Q10 sits between them. TP8 replaces it |
 | 19431 | VTOUCH | 9.5, 25.9 | Remove: also on U5 pin 5 |
 | 19425 | U5 pin 6 | 8.5, 24.6 | Remove: the pin is not used |
 
 TP1–TP7 stay. They are in the schematic and come onto the board with the new parts: VPWR, VDD, VDRV, VOUT, IO2, OUT3, OUT4.
+
+### Test points and test flow
+
+**TP8–TP13 are in the KiCad files** (Dec 2026). They are bare copper: not in the parts list, no assembly fee. TP8 sits 0.35 mm from a pad of Q6, so check after assembly that no solder ran into the hole. Expected values come from the schematic and datasheets; nothing has been measured yet.
+
+```
+ BAT --> Q10 --> VBAT --> Q6 --> VTOUCH --> Q9 --> +PWR --+--> U3 ---> 3V3 --> ESP32, GPS
+        reverse   ^            always on   on/off         |               \-> VDD (TP2)
+        guard     |                        switch         +--> U10 --> 22V --> VPWR (TP1)
+ QI --> U8 --> RECT-+
+```
+
+Black probe on GND. Run the float from the battery, USB unplugged. Measure in this order; **the first wrong value shows the broken block**:
+
+| Step | Question | Where | Good value | If wrong, look at |
+|---|---|---|---|---|
+| 1 | Does battery power get past the reverse guard? | `VBAT` (TP8, hole) | Same as the battery, 3.0–4.2 V | BAT socket, Q10 |
+| 2 | Does the touch chip have power? | `VTOUCH` (TP9, hole) | Close to VBAT, even when off | Q6 |
+| 3 | Does the float switch on? | `+PWR`, H1 pin 1 | 0 V when off, close to VTOUCH when on | U5, Q9 |
+| 4 | Do the ESP32 and GPS have power? | `3V3` (TP10, hole) | 3.20–3.45 V | U3, L1 |
+| 5 | Does the sonar chip have power? | TP2 (VDD) | At least 3.1 V | FB2 |
+| 6 | Does the sonar have its high voltage? | TP1 (VPWR) | About 22 V | U10, L3, R42 |
+| 7 | Is there an echo? | TP4 (VOUT), oscilloscope | A pulse after each ping; needs the TUSS4470 firmware | U9, SONAR socket |
+
+Charging, with the float on a Qi pad:
+
+| Step | Question | Where | Good value | If wrong, look at |
+|---|---|---|---|---|
+| 1 | Does the coil deliver power? | `RECT` (TP11, pad; also on C25) | About 5.1 V, or about 0.3 V above VBAT during fast charging | Coil, QI socket, position on the pad |
+| 2 | Is it charging? | LED CH2 | Lit | If RECT is good: NTC sensor, or the battery is full |
+| 3 | How much current? | Multimeter in series with the battery lead | About 0.5 A in fast charging | The resistors at U8's ILIM pin, starting with R26 |
+
+- **GND points:** TP12 near the charger, TP13 near the sonar, also on H1 pin 4, BOOT and RESET.
+- **Careful:** TP1, TP3, TP6 and TP7 carry the sonar's high voltage, up to 40 V. Do not let the probe slip.
+- **Other LEDs:** CH1 lights on touch, D3 is controlled by the firmware.
 
 ## Firmware
 

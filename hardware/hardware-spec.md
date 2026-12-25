@@ -144,7 +144,7 @@ The next sonar board is `hardcore-sonar` 0.5 with a TI **TUSS4470** sonar front 
 
 | # | Rule | Why |
 |---|---|---|
-| S1 | **200 kHz water transducer** (owner, Dec 2026; dual-band wanted later if a small one exists). First choice is the "Cheap Bathymetry" type, backup the BBDM-200K-UW; not ordered yet, see the options below. Frequency sets the filter capacitors: 200 kHz = CFLT 3.3 nF + CINN 22 nF; 40 kHz = 15 nF + 100 nF (Open Echo values) | Wrong values give weak, noisy echoes. 0.5 has a second, empty footprint in parallel for each (C33, C35) |
+| S1 | **200 kHz water transducer** (owner, Dec 2026; dual-band wanted later if a small one exists). Chosen: LH-SS200-02A, the "Cheap Bathymetry" type (owner, 25 Dec 2026); not ordered yet, see the options below. Frequency sets the filter capacitors: 200 kHz = CFLT 3.3 nF + CINN 22 nF; 40 kHz = 15 nF + 100 nF (Open Echo values) | Wrong values give weak, noisy echoes. 0.5 has a second, empty footprint in parallel for each (C33, C35) |
 | S2 | **Boost `+PWR` to about 22 V, not 34 V.** LM2733X (C80169), R35 220 kΩ, R36 13 kΩ → 22.05 V | From a 3.0 V cell, 34 V needs about 91 % duty cycle; the LM2733X only guarantees 87 %. 22 V needs about 87 % without losses, about 89-90 % with them *(estimate)*, so it may sag on an almost empty battery. Open Echo's > 50 m tests ran at 15–20 V |
 | S3 | **Use the TUSS4470's internal VDRV regulator (5–20 V).** Leave out Open Echo's J2 / R5 / D1 path, and J1 / J8 | VPWR must stay above VDRV + 0.3 V; drive voltage is then set in software. The chip forgets it at power-off, so the firmware stores the value in ESP32 flash and writes register 0x16 (VDRV_CTRL, 5 V + n) at every start |
 | S4 | VDRV reservoir 2 × 10 µF 50 V (they lose much of their capacity at 20 V); VPWR 1 µF + 100 nF close to the pin | Burst energy |
@@ -168,11 +168,11 @@ Beam = calculated -3 dB full angle at 200 kHz in water (1482 m/s) for the active
 
 | Part | Bands | Beam | Weight | Note |
 |---|---|---|---|---|
-| Deep Minds BBDM-200K-UW | 200 kHz | 14° | 30 g | 1500 pF. Size, price and minimum depth not published: ask |
+| Deep Minds BBDM-200K-UW | 200 kHz | 14° | 30 g | Ø42 × 31 mm ([datasheet](https://pdf.directindustry.com/pdf/deep-minds-ultrasonic/bbdm-200k-uw/4621584-1159029.html)). 1500 pF in its table, about 3200 pF in its measurement. 30 g looks low for this size *(estimate)*. Price, maximum voltage and minimum depth not published. May be the same product as the LH-SS200-02A *(guess)* |
 | Piezo Hannas PHW-200/1M | 200 kHz + 1 MHz | 27° / 7.5° | 135 g with 2 m cable | 0.6–120 m / 0.05–3 m. Size and price: ask |
 | Pro-Wave 200LM450 | 200 kHz | 20° | not listed | Ø47.5 mm, too wide |
 | Yujie HJ-200KH-P | 200 kHz | 13° | 400 g | Ø27 mm element; housing too heavy |
-| "Cheap Bathymetry" type in the Open Echo list | 200 kHz | not listed | not listed | About €25, > 30 m in water, hard to order |
+| **LH-SS200-02A** (Wuxi Lianhui), chosen; "Cheap Bathymetry" in the Open Echo list | 200 ± 4 kHz | 14° | not listed | [Listing](https://www.alibaba.com/product-detail/Range-customization-lakes-river-surveys-no_1600829423846.html): 1500 pF ± 15 %, ABS, 6 m cable, 1,285 UAH for one (Dec 2026). Open Echo: > 30 m in water. No datasheet found; size, weight, maximum voltage, minimum depth and IP rating not listed: ask. Probably Ø42 × 31 mm like the BBDM-200K-UW *(unconfirmed)*, too big for today's case |
 | Bare piezo disc, sealed in epoxy by us | 200 kHz | by diameter | ~29 g for Ø22 × 10 mm *(calculated)* | Cheapest, but needs experiments |
 | 40 or 50 + 200 kHz types | dual | 5–9° at 200 kHz | 750–1200 g with cable, or Ø65 mm | Boat size, too big |
 

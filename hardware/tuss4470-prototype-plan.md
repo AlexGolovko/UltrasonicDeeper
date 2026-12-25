@@ -17,7 +17,7 @@ Automatic fish marks and switching on in water are not part of this prototype. T
 
 ## Decisions
 
-The chip, frequency, voltages and firmware language are settled. The transducer has a first choice and a backup, but is not ordered.
+The chip, frequency, voltages and firmware language are settled. The transducer is chosen (LH-SS200-02A), but not ordered.
 
 | Topic | Decision | Why |
 |---|---|---|
@@ -106,9 +106,10 @@ Step 2 needs no new hardware, so it can run while the transducer is being source
 
 ## Open questions
 
-The first three should be settled before the board is ordered; the transducer matters most.
+The transducer fit, battery and size limits should be settled before the board is ordered; the transducer matters most. The tasks for choosing the transducer, battery and Qi coil are in the [0.5 task list](pcb/hardcore-sonar-0.5/tasks.md#choose-the-parts-before-ordering).
 
-- [ ] **Which transducer?** The first choice is the 200 kHz "Cheap Bathymetry" type of about €25 from the Open Echo list; its size, weight and maximum voltage are not known yet. The backup is the Deep Minds BBDM-200K-UW (14° beam, 30 g); its maker has been asked for size, depth range, voltage and price.
+- [x] **Which transducer?** The LH-SS200-02A, the 200 kHz "Cheap Bathymetry" type of about €25 from the Open Echo list (owner, 25 December 2026).
+- [ ] **Does the transducer fit?** Its size, weight and maximum voltage are not known yet, and it most likely needs a new case bottom. Next: the questions to the seller in the [0.5 task list](pcb/hardcore-sonar-0.5/tasks.md#sonar-transducer).
 - [ ] **How big is the battery?** Eight hours needs about 1,250 to 1,600 mAh. This is an estimate; measuring the current of the 0.4 board would settle it.
 - [ ] **Are 60 g and 70 mm the right limits?** Both are proposals. A 30 g transducer alone uses half the weight.
 - [x] **Which connectors?** JST PH 2.0 mm through-hole sockets, soldered at home (owner, 24 December 2026).
