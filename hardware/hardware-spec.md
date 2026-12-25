@@ -271,7 +271,7 @@ From reading the schematics; none are tested on hardware.
 
 | # | Finding | Board | Why it matters |
 |---|---|---|---|
-| F1 | SAM-M10Q is in the schematic with no wires and is missing from the PCB; the built board has no GPS | 0.4 | Solved in the 0.5 schematic with an ATGM336H-6N-74; layout still to do |
+| F1 | SAM-M10Q is in the schematic with no wires and is missing from the PCB; the built board has no GPS | 0.4 | Solved in 0.5 with an ATGM336H-6N-74; routed, not built yet |
 | F2 | DS18B20 data shares GPIO0 with the power latch | firmware vs 0.4 | It works in practice, probably because OneWire low pulses (< 1 ms) are too short to switch the power FET off *(guess)*. Give it its own pin on the next board. Firmware also never reads it: issue [#54](https://github.com/AlexGolovko/UltrasonicDeeper/issues/54) |
 | F3 | Battery ADC is on GPIO5, which is ADC2 on the ESP32-C3. Espressif no longer supports ADC2 on the C3, because its results are unstable (ESP-IDF docs). Moved to GPIO1 in the 0.5 schematic; firmware supports it with `BATTERY = 1` in `pins.py` (not tested); 0.5 layout still to do | 0.4, firmware | Possible cause of the battery quirk in issue #48 *(guess)* |
 | F4 | GPIO2 and GPIO8 share one net and one 10 kΩ pull-up | 0.4 | Fine as straps, but neither pin can be used on its own |
@@ -285,9 +285,9 @@ From reading the schematics; none are tested on hardware.
 
 ### Tech debt: battery safety
 
-Known gaps in 0.4 and 0.5, put off by the owner (Dec 2026). From schematics and datasheets, not tested on hardware.
+Known gaps in 0.4 and 0.5 (TD2 only in 0.4), put off by the owner (Dec 2026). From schematics and datasheets, not tested on hardware.
 
 | # | Gap | Risk | Cheap fix |
 |---|---|---|---|
 | TD1 | No low-battery cutoff. U3 runs down to about 1.7 V, the firmware never switches off on low battery, and the planned LiPo probably has no protection circuit | Over-discharge ruins the cell; a cell without protection also has nothing to stop a short circuit | Buy the cell with a protection board (PCM), and switch the float off in firmware after several readings below about 3.3 V. For bare cells: DW01 (C351410, Extended, about $3 per order) + 2 × AO3400A on the board. Firmware alone does not stop a short circuit |
-| TD2 | No battery temperature check while charging. R31 is a fixed 10 kΩ on U8's TS/CTRL pin, so the charger always sees about 25 °C | Charging a lithium cell below 0 °C can damage it | Leave R31 unfitted and solder a wired 10 kΩ NTC thermistor (B = 3380) to its pads, taped to the cell. Charging then stops below about 0 °C and above about 60 °C *(calculated from the BQ51050B thresholds)*. No JLCPCB fee |
+| TD2 | No battery temperature check while charging. R31 is a fixed 10 kΩ on U8's TS/CTRL pin, so the charger always sees about 25 °C | Charging a lithium cell below 0 °C can damage it | **0.5: solved** with wire holes for the sensor ([details](pcb/hardcore-sonar-0.5/design.md#battery-temperature-sensor)); not tested. **0.4:** remove R31 and solder a wired 10 kΩ NTC thermistor (B = 3380) to its pads, taped to the cell. Charging then stops below about 0 °C and above about 60 °C *(calculated from the BQ51050B thresholds)*. No JLCPCB fee |

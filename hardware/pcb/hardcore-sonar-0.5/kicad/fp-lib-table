@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "hardcore-sonar") (type "KiCad") (uri "${KIPRJMOD}/hardcore-sonar.pretty") (options "") (descr "Footprints drawn for this board"))
+)

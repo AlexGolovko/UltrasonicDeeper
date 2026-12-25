@@ -21,11 +21,16 @@
 
 ## Before ordering
 
-- [ ] Place and route the sonar circuit and the four sockets, following the layout notes in [design.md](design.md#sonar); check L3's footprint; print the socket texts; remove CN2, D6, D7, R21 and R23
-- [ ] Place and route the GPS parts, and update C2, L1 (new, larger pads) and U3 on the PCB, with R33, R34 and C28 right next to U3; route the battery divider to GPIO1 with C29 next to U2's GPIO1 pin; place C30 and C31 right next to U8's BAT pin (4); print `GPS` and `WIFI` next to the antenna sockets
+- [x] Place and route the sonar circuit and the four sockets, following the layout notes in [design.md](design.md#sonar); check L3's footprint; print the socket texts; remove CN2, D6, D7, R21 and R23
+- [x] Place and route the GPS parts, and update C2, L1 (new, larger pads) and U3 on the PCB, with R33, R34 and C28 right next to U3; route the battery divider to GPIO1 with C29 next to U2's GPIO1 pin; place C30 and C31 right next to U8's BAT pin (4); print `GPS` and `WIFI` next to the antenna sockets
+- [x] Fixes from the design review ([list](design.md#fixes-from-the-design-review)); DRC and ERC: 0 errors
+- [ ] Print [`template-1to1.pdf`](template-1to1.pdf) and test the shape in the real case
+- [ ] Correct the LCSC numbers of the hand-soldered sockets: BAT and QI carry a wrong one (C49661), TEMP and SONAR have none
 - [ ] DRC again, then export new Gerber, BOM, CPL and `pcb-render.png`
 - [ ] Upload `jlcpcb/` files and check every part's rotation and the LED polarity in JLCPCB's placement preview; check U1 and J1 with extra care
 - [ ] Check the quote: 10 Extended parts, about $30 fee per order; check U9's stock again
+- [ ] Order with a milled (routed) outline, not V-cut
+- [ ] Buy a 10 kΩ NTC thermistor, beta 3380, on wires, for the battery temperature
 - [ ] Choose the 200 kHz transducer, and buy the sockets with matching leads as a set
 - [ ] Choose and order an active GPS antenna: about 18 × 18 mm, 3.3 V, U.FL / IPEX-1 / MHF I plug
 
@@ -34,10 +39,10 @@
 Do the first tests on a bench supply with a current limit. The battery goes in last.
 
 - [ ] **First:** measure the 3.3 V rail; expect 3.2–3.45 V. Then with Wi-Fi on, at 3.0 V and 4.2 V battery input and on USB: it must stay within 3.0–3.6 V and the ESP32 must not restart
-- [ ] Solder the four sockets. Check the battery lead's polarity with a multimeter before plugging it in
+- [ ] Solder the four sockets and the NTC thermistor. Check the battery lead's polarity with a multimeter before plugging it in
 - [ ] Flash the new TUSS4470 firmware (separate change; **not** the JSN firmware), which reads the battery on GPIO1, and check touch wake, power latch and the status LED
 - [ ] Battery reading: with Wi-Fi on, within ±0.15 V of a multimeter at 3.0, 3.7 and 4.2 V, with no calibration. On USB, GPIO1 itself is at about 2.5 V
-- [ ] Test Qi charging (C24/C14 and R26/R29 values changed slightly): about 0.5 A at 3.7 V without repeated stops and restarts, and the battery ends at or below 4.25 V
+- [ ] Test Qi charging (C24/C14 and R26/R29 values changed slightly): about 0.5 A at 3.7 V without repeated stops and restarts, and the battery ends at or below 4.25 V. Check that charging stops when the NTC is cooled below 0 °C, and that U8 does not get too hot
 - [ ] USB with the battery at 3.7 V and no Qi pad: no charging current into the battery. Unplug USB: the float keeps running
 - [ ] Measure current draw (needed for the battery choice in §7)
 - [ ] Depth test in water (needs the new firmware)

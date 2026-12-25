@@ -19750,25 +19750,15 @@
 			)
 		)
 	)
-	(global_label "vbat"
-		(shape input)
+	(label "BAT_IN"
 		(at 381 151.13 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
-		(uuid "cee44963-8e9e-4967-a0f3-1958f50d7ca0")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 381 151.13 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
+		(uuid "9fd7e987-2781-5965-a0cd-2a407387f5df")
 	)
 	(global_label "+pwr"
 		(shape input)
@@ -22020,7 +22010,7 @@
 		(unit 0)
 		(exclude_from_sim no)
 		(in_bom yes)
-		(on_board yes)
+		(on_board no)
 		(dnp no)
 		(uuid "5ac71891-deb6-47bb-9dd6-d5db3721adda")
 		(property "Reference" "A"
@@ -22279,7 +22269,7 @@
 				(justify left top)
 			)
 		)
-		(property "Footprint" "IND-SMD_L4.0-W4.0_FNR40XXS"
+		(property "Footprint" "Inductor_SMD:L_Changjiang_FNR4020S"
 			(at 105.41 21.59 0)
 			(effects
 				(font
@@ -22830,11 +22820,11 @@
 		(at 320.04 125.73 0)
 		(unit 0)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "77591032-2f11-4b6f-9ee1-442426ad9390")
-		(property "Reference" "R31"
+		(property "Reference" "NTC"
 			(at 321.818 124.8283 0)
 			(effects
 				(font
@@ -22844,7 +22834,7 @@
 				(justify left top)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "10k NTC B3380"
 			(at 321.818 127.1143 0)
 			(effects
 				(font
@@ -22854,7 +22844,7 @@
 				(justify left top)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm"
 			(at 320.04 125.73 0)
 			(effects
 				(font
@@ -22863,7 +22853,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25804"
+		(property "LCSC" ""
 			(at 320.04 125.73 0)
 			(effects
 				(font
@@ -22872,7 +22862,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/eda_search?q=C2907356&%26type=1&ref=editor"
+		(property "Datasheet" ""
 			(at 320.04 125.73 0)
 			(effects
 				(font
@@ -22881,7 +22871,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Battery temperature sensor on two wires, soldered at home, taped to the battery. No charging without it"
 			(at 320.04 125.73 0)
 			(effects
 				(font
@@ -22899,7 +22889,7 @@
 		(instances
 			(project ""
 				(path "/c7328411-bc09-4b18-a939-5a385331de3b"
-					(reference "R31")
+					(reference "NTC")
 					(unit 0)
 				)
 			)
@@ -22924,7 +22914,7 @@
 				(justify left top)
 			)
 		)
-		(property "Value" "100pF"
+		(property "Value" "100nF"
 			(at 119.38 207.1243 0)
 			(effects
 				(font
@@ -22943,7 +22933,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C14858"
+		(property "LCSC" "C14663"
 			(at 116.84 205.74 0)
 			(effects
 				(font
@@ -23819,7 +23809,7 @@
 				(justify left top)
 			)
 		)
-		(property "Value" "4.7uF"
+		(property "Value" "10uF 25V"
 			(at 323.85 58.5597 0)
 			(effects
 				(font
@@ -23829,7 +23819,7 @@
 				(justify left top)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 321.31 57.15 0)
 			(effects
 				(font
@@ -23838,7 +23828,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C19666"
+		(property "LCSC" "C15850"
 			(at 321.31 57.15 0)
 			(effects
 				(font
@@ -26076,7 +26066,7 @@
 				(justify left top)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "220k"
 			(at 81.0514 105.7529 0)
 			(effects
 				(font
@@ -26095,7 +26085,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25803"
+		(property "LCSC" "C22961"
 			(at 82.55 109.22 0)
 			(effects
 				(font
@@ -29755,7 +29745,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Cenker_CKCS6028"
+		(property "Footprint" "hardcore-sonar:L_SMRH5D28"
 			(at 81.28 320.04 90)
 			(effects
 				(font
@@ -31593,7 +31583,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "10uF"
 			(at 322.58 322.58 0)
 			(effects
 				(font
@@ -31611,7 +31601,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C15849"
+		(property "LCSC" "C19702"
 			(at 320.04 321.31 0)
 			(effects
 				(font
@@ -35612,5 +35602,477 @@
 			(justify left top)
 		)
 		(uuid "13a06f15-811e-5f11-86e6-a4b6b36388fe")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 406.4 83.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "40fd5526-9865-590d-8b6e-523a95f0d9c8")
+		(property "Reference" "C48"
+			(at 408.94 82.55 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10uF"
+			(at 408.94 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 406.4 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C19702"
+			(at 406.4 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 406.4 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Holds the power switch on while a touch signal drops out"
+			(at 406.4 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "fcdd6b2a-bee9-5e84-899e-eef5200c6f9b")
+		)
+		(pin "2"
+			(uuid "24ffa7b2-764a-5e5e-9df3-04910b794f62")
+		)
+		(instances
+			(project ""
+				(path "/c7328411-bc09-4b18-a939-5a385331de3b"
+					(reference "C48")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "GND")
+		(at 406.4 87.63 0)
+		(unit 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3ac875a0-950f-5e1f-aa15-73f84805ebd8")
+		(property "Reference" "#PWR116"
+			(at 408.94 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 406.4 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 406.4 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 406.4 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 406.4 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "71af23fc-0cca-5a4b-ab04-8bfb64833182")
+		)
+		(instances
+			(project ""
+				(path "/c7328411-bc09-4b18-a939-5a385331de3b"
+					(reference "#PWR116")
+					(unit 0)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 406.4 80.01) (xy 415.29 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "17c1c366-3b07-518b-97ab-0b18c7236194")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 71.12 374.65 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d52e2c3f-c3e1-5160-8913-38cbeca127be")
+		(property "Reference" "C49"
+			(at 73.66 373.38 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100pF"
+			(at 73.66 375.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 71.12 374.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C14858"
+			(at 71.12 374.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 71.12 374.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Noise filter at the ESP32 GPIO3 pin"
+			(at 71.12 374.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "9efee91c-7fd5-5030-a1e6-7c3cee6edc95")
+		)
+		(pin "2"
+			(uuid "4e8f0d99-62cb-5dde-9029-bb66fd3e6874")
+		)
+		(instances
+			(project ""
+				(path "/c7328411-bc09-4b18-a939-5a385331de3b"
+					(reference "C49")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "GND")
+		(at 71.12 378.46 0)
+		(unit 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d3a36d24-55f2-5a02-964c-0fdf72e0b147")
+		(property "Reference" "#PWR117"
+			(at 73.66 377.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 71.12 384.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 71.12 378.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 71.12 378.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 71.12 378.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c93ee869-6ba4-5d74-ad84-a560a2cc52b9")
+		)
+		(instances
+			(project ""
+				(path "/c7328411-bc09-4b18-a939-5a385331de3b"
+					(reference "#PWR117")
+					(unit 0)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Transistor_FET:TP0610T")
+		(at 401.32 182.88 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0108fc2e-a4da-5bb9-b051-b5166b826475")
+		(property "Reference" "Q10"
+			(at 406.4 180.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "AO3401A"
+			(at 406.4 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 401.32 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C15127"
+			(at 401.32 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 401.32 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Protection against a battery plugged in backwards"
+			(at 401.32 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "337fda53-f513-5cd9-a147-f079ff6de71d")
+		)
+		(pin "3"
+			(uuid "c6414110-54e4-5216-ad8f-9424c0624805")
+		)
+		(pin "2"
+			(uuid "2cb8d8d1-c966-5a08-8022-05ce6bd924dc")
+		)
+		(instances
+			(project ""
+				(path "/c7328411-bc09-4b18-a939-5a385331de3b"
+					(reference "Q10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "GND")
+		(at 396.24 182.88 0)
+		(unit 0)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "074ad6cc-4fc6-5ecc-ab84-2d8b15f23353")
+		(property "Reference" "#PWR118"
+			(at 398.78 181.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 396.24 189.23 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 396.24 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 396.24 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 396.24 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c3c0bdd2-525e-5b23-b512-c0712df8abfb")
+		)
+		(instances
+			(project ""
+				(path "/c7328411-bc09-4b18-a939-5a385331de3b"
+					(reference "#PWR118")
+					(unit 0)
+				)
+			)
+		)
+	)
+	(label "BAT_IN"
+		(at 403.86 177.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "43682b78-3cec-566a-a102-73c4e8113b9f")
+	)
+	(global_label "vbat"
+		(shape input)
+		(at 403.86 187.96 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "cee44963-8e9e-4967-a0f3-1958f50d7ca0")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 403.86 187.96 270)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 )

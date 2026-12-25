@@ -1,0 +1,5 @@
+(version 1)
+# The TUSS4470 (U9) pins are 0.5 mm apart, so 0.25 mm is impossible between its own pads.
+(rule "TUSS4470 own pads"
+  (condition "A.memberOfFootprint('U9') && B.memberOfFootprint('U9')")
+  (constraint clearance (min 0.15mm)))

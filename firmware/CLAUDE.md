@@ -2,6 +2,12 @@
 
 MicroPython 1.20 on XIAO ESP32-C3. Root `CLAUDE.md` holds repo rules and the float → phone JSON contract.
 
+## Tasks
+
+Firmware work that the hardware needs is in [`tasks.md`](tasks.md). Read it before changing firmware.
+
+When a board change needs firmware work, add it there in the same step, with the reason. Do not put firmware tasks in hardware files or hardware tasks in `tasks.md`: link instead. Tick a task only after testing it on a real board.
+
 ## Structure
 
 - `micropython/`: float firmware. `boot.py` creates the Wi-Fi AP; `main.py` → `microdot_async_runner.py` serves the websocket and pushes JSON every 200 ms.
