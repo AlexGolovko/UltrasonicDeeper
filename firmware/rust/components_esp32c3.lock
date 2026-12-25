@@ -1,0 +1,20 @@
+dependencies:
+  espressif/onewire_bus:
+    component_hash: 11729fd9a5de80225177a61e9cd77de91683b8ec300e83710d5327b666dbe884
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.0.4
+  idf:
+    source:
+      type: idf
+    version: 5.5.5
+direct_dependencies:
+- espressif/onewire_bus
+manifest_hash: 0474cd942997567d198b5acf5b7071785aff16242e912d0efb19b1f40e6da71f
+target: esp32c3
+version: 2.0.0

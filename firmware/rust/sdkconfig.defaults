@@ -1,0 +1,11 @@
+# Logs go to USB. The default pins, GPIO20/21, belong to the GPS.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# Full logs, always.
+CONFIG_LOG_DEFAULT_LEVEL_DEBUG=y
+
+# Websockets, and a call to our handler when a client joins.
+CONFIG_HTTPD_WS_SUPPORT=y
+CONFIG_HTTPD_WS_POST_HANDSHAKE_CB_SUPPORT=y
+
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8000

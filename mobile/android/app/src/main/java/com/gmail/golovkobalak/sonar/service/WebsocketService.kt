@@ -35,6 +35,7 @@ object WebsocketService {
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 Log.e(javaClass.name, t.toString()+ t.stackTraceToString())
+                WebsocketService.webSocket = null
                 reconnect()
             }
         })

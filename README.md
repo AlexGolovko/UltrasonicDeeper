@@ -4,7 +4,7 @@ A small floating depth finder for fishing. An ESP32 inside a sealed, wirelessly 
 
 > Built 2020 – 2024 (last activity Oct–Nov 2024). This page is the single knowledge base for the project: hardware, firmware, app, cloud, enclosure, decisions and open questions.
 
-**Contents:** [Status](#status) · [Architecture](#architecture) · [Hardware](#hardware) · [Sensors](#sensors--depth-measurement) · [Firmware](#firmware-micropython) · [Android app](#android-app) · [Cloud](#cloud-fishing-trips) · [Enclosure](#enclosure) · [Vision](#vision-target-product) · [Decisions](#key-decisions) · [Timeline](#timeline) · [Layout](#repository-layout) · [Where things live](#where-things-live) · [Open questions](#open-questions--next-steps) · [Quick start](#quick-start)
+**Contents:** [Status](#status) · [Architecture](#architecture) · [Hardware](#hardware) · [Sensors](#sensors--depth-measurement) · [Firmware](#firmware) · [Android app](#android-app) · [Cloud](#cloud-fishing-trips) · [Enclosure](#enclosure) · [Vision](#vision-target-product) · [Decisions](#key-decisions) · [Timeline](#timeline) · [Layout](#repository-layout) · [Where things live](#where-things-live) · [Open questions](#open-questions--next-steps) · [Quick start](#quick-start)
 
 ---
 
@@ -115,7 +115,15 @@ air   = (331.5 + 0.6·T) × echo_time / 2   # air test mode
 
 ---
 
-## Firmware (MicroPython)
+## Firmware
+
+### Rust, for `hardcore-sonar` 0.5
+
+Folder [`firmware/rust/`](firmware/rust/), target **ESP32-C3, Rust on ESP-IDF 5.5**. It builds, but has not run on a board yet (Dec 2026). This is the base: Wi-Fi `sonar`, the same websocket `/sonar`, water temperature, and full logs over USB and `ws://192.168.4.1:5000/logs`. Depth, battery, GPS and power-off are not in it yet, so the app shows "no depth". Bench use only: it never switches the float off.
+
+Files and commands: [`firmware/CLAUDE.md`](firmware/CLAUDE.md).
+
+### MicroPython, for 0.4 and the XIAO float
 
 Folder [`firmware/micropython/`](firmware/micropython/), target **XIAO ESP32-C3, MicroPython 1.20**.
 
@@ -303,7 +311,8 @@ UltrasonicDeeper/
 ├── README.md                 this page
 ├── firmware/
 │   ├── tasks.md              firmware work that the hardware needs
-│   ├── micropython/          float firmware (XIAO ESP32-C3, JSN-SR04T)
+│   ├── rust/                 float firmware for hardcore-sonar 0.5 (ESP32-C3)
+│   ├── micropython/          float firmware (XIAO ESP32-C3 and 0.4, JSN-SR04T)
 │   └── pga460/               PGA460 UART experiments (MicroPython, Oct 2024)
 ├── mobile/
 │   ├── android/              Android app (Kotlin + Compose)
@@ -341,7 +350,7 @@ UltrasonicDeeper/
 
 1. **Get one depth reading in water with the TUSS4470 on 0.5.** The schematic and layout are done (Dec 2026); next are the fit test, the order and new firmware. Plan with steps and checks: [`hardware/tuss4470-prototype-plan.md`](hardware/tuss4470-prototype-plan.md). Requirements: [spec §7](hardware/hardware-spec.md#7-goal-hardware-next-generation-05--tuss4470). Goal for later (owner, Dec 2026): get the ~€25 200 kHz "Cheap Bathymetry" transducer from the [Open Echo list](https://github.com/Neumi/open_echo#transducers) ([Alibaba listing](https://www.alibaba.com/product-detail/Range-customization-lakes-river-surveys-no_1600829423846.html), hard to order; size and weight unknown). Backup: BBDM-200K-UW, supplier asked on 22 Dec 2026. Open Echo has no licence file, so our circuit is drawn from TI's datasheet and only compared with it.
 2. ~~Which PCB was actually built and tested?~~ `hardcore-sonar` 0.4: JLCPCB bare board, hand-assembled, worked in water (owner, Dec 2026). The "christ pcb" is probably this cross-shaped board (хрест = cross) *(guess)*.
-3. New firmware for 0.5: tasks are in [`firmware/tasks.md`](firmware/tasks.md). Port firmware to `hardcore-sonar` 0.4. Reading GPS needs 0.5 and its new firmware: 0.4 has no GPS fitted (start from `gps.py`, which accepts only `$GPGGA`).
+3. New firmware for 0.5: the Rust base is written and waits for a test on a board; depth, battery, GPS and power-off come next. Tasks are in [`firmware/tasks.md`](firmware/tasks.md). Port firmware to `hardcore-sonar` 0.4. Reading GPS needs 0.5 and its new firmware: 0.4 has no GPS fitted (start from `gps.py`, which accepts only `$GPGGA`).
 4. ~~Confirm what the AUIRF7343Q switches.~~ It is the main power switch (schematic, Dec 2026). Other schematic findings: see [hardware spec §8](hardware/hardware-spec.md#8-findings-to-check-before-the-next-board).
 5. Field results: photos, measured accuracy vs. a reference depth (also asked in issue #53).
 6. Deploy TripService or drop it; point `CLOUD_URL` at a real host.
@@ -354,7 +363,16 @@ UltrasonicDeeper/
 
 ## Quick start
 
-**Firmware (XIAO ESP32-C3)**
+**Firmware for `hardcore-sonar` 0.5 (Rust)**
+
+One-time setup: [`firmware/CLAUDE.md`](firmware/CLAUDE.md#rust-firmware-rust-board-05). Then, with the board on USB:
+
+```bash
+cd firmware/rust
+cargo run --release          # build, flash, show the log
+```
+
+**Firmware for the XIAO ESP32-C3 (MicroPython)**
 
 ```bash
 pip install esptool adafruit-ampy          # or: pipx install esptool adafruit-ampy

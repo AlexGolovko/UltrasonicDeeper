@@ -1,6 +1,6 @@
 # CLAUDE.md — firmware
 
-MicroPython 1.20 on XIAO ESP32-C3. Root `CLAUDE.md` holds repo rules and the float → phone JSON contract.
+Two firmwares: Rust in `rust/` for `hardcore-sonar` 0.5, MicroPython 1.20 in `micropython/` for 0.4 and the XIAO float. Root `CLAUDE.md` holds repo rules and the float → phone JSON contract.
 
 ## Tasks
 
@@ -8,7 +8,41 @@ Firmware work that the hardware needs is in [`tasks.md`](tasks.md). Read it befo
 
 When a board change needs firmware work, add it there in the same step, with the reason. Do not put firmware tasks in hardware files or hardware tasks in `tasks.md`: link instead. Tick a task only after testing it on a real board.
 
-## Structure
+## Rust firmware (`rust/`, board 0.5)
+
+ESP32-C3 only, on ESP-IDF v5.5.5. All versions are pinned. Do not run a plain `cargo update`: newer `libc` and `rustix` do not build with the pinned nightly Rust.
+
+- `src/lib.rs`: plain logic without ESP32 libraries, tested on the Mac.
+- `src/main.rs`: start order and the 200 ms loop. GPIO0 (power hold) must stay the first thing it sets.
+- `src/pins.rs`: all pins. `src/server.rs`: Wi-Fi and websockets. `src/logs.rs`: logs. `src/temperature.rs`: DS18B20.
+- `src/sampling.rs`: sampling test, only built with `--features sampling-test`.
+
+Setup, once:
+
+```bash
+brew install rustup espflash websocat
+export PATH="/opt/homebrew/opt/rustup/bin:$HOME/.cargo/bin:$PATH"   # needed in every shell
+cargo install ldproxy --version 0.3.5
+cp rust/.env.example rust/.env                                       # then set your own Wi-Fi password
+```
+
+The password ends up inside the built firmware: never commit or share built files.
+
+From `rust/`:
+
+```bash
+cargo test --lib --target aarch64-apple-darwin   # tests on the Mac
+cargo build --release                            # the first build downloads ESP-IDF (about 5 GB)
+cargo run --release                              # build, flash over USB, show the log
+espflash monitor | tee float.log                 # log over USB, including crash reports
+websocat ws://192.168.4.1:5000/logs | tee float.log   # log over Wi-Fi "sonar"
+```
+
+Never log the Wi-Fi password. `logs.rs` hides the debug lines of `esp_idf_svc::wifi`, because they print it.
+
+Sampling test (does the ADC keep up while Wi-Fi runs?): flash with `cargo run --release --features sampling-test`, join Wi-Fi `sonar`, then run `python3 check_samples.py` (10 minutes). Flash the normal build again afterwards.
+
+## Structure (MicroPython)
 
 - `micropython/`: float firmware. `boot.py` creates the Wi-Fi AP; `main.py` → `microdot_async_runner.py` serves the websocket and pushes JSON every 200 ms.
 - Pin assignments are centralized in `micropython/pins.py`.
@@ -17,7 +51,7 @@ When a board change needs firmware work, add it there in the same step, with the
 - `switcher.py` powers the float off (pulls D0 low) after ~10 min with no client.
 - `pga460/`: separate PGA460 UART experiments, not part of the float firmware.
 
-## Commands
+## Commands (MicroPython)
 
 From `micropython/`, needs `esptool` + `adafruit-ampy` (full flashing steps in README Quick start):
 
@@ -26,7 +60,7 @@ From `micropython/`, needs `esptool` + `adafruit-ampy` (full flashing steps in R
 screen /dev/cu.usbmodem1401 115200      # serial console / REPL
 ```
 
-No tests; verify on the device. The MicroPython `*.bin` image is gitignored.
+No tests for the MicroPython code; verify on the device. The MicroPython `*.bin` image is gitignored.
 
 ## Known gotcha
 

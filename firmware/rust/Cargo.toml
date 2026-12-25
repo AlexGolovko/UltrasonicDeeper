@@ -1,0 +1,34 @@
+[package]
+name = "sonar-firmware"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "sonar-firmware"
+harness = false
+
+[features]
+# Test only: samples GPIO3 and streams the blocks to /samples. See firmware/CLAUDE.md.
+sampling-test = []
+
+[profile.release]
+opt-level = "s"
+
+[profile.dev]
+debug = true
+opt-level = "z"
+
+# ESP32 libraries only for the ESP32 target, so `cargo test --lib` runs on the Mac.
+[target.'cfg(target_os = "espidf")'.dependencies]
+esp-idf-svc = "=0.54.2"
+esp-idf-hal = "=0.48.0"
+esp-idf-sys = "=0.39.0"
+log = "0.4"
+
+# 1-Wire driver for the DS18B20.
+[[package.metadata.esp-idf-sys.extra_components]]
+remote_component = { name = "espressif/onewire_bus", version = "1.0.4" }
+
+[build-dependencies]
+embuild = { version = "=0.33.7", features = ["espidf"] }

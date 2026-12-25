@@ -26,6 +26,8 @@ mobile/android/temp
 mobile/android/app/gradle/
 openspec-files.tgz
 venv/
+target/
+.embuild/
 
 # --- local tooling (not shared) ---
 openspec/

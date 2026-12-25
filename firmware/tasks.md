@@ -29,6 +29,8 @@ Board details: [design.md](../hardware/pcb/hardcore-sonar-0.5/design.md). **Do n
 
 ### Power
 
+**The base Rust firmware (`rust/`) never switches the float off and has no low-battery cutoff.** Use it on the bench only, until the tasks below are done.
+
 - [ ] Set GPIO0 high as the first thing at boot. Why: the float stays on only while the touch pad is held, until GPIO0 is high.
 - [ ] Measure the time from reset to GPIO0 high. It must be well under 1 s, because C48 keeps the power on for only about 1 s after a reset *(assumption)*.
 - [ ] Switch off by setting GPIO0 low and then waiting, without a reset. Because of C48, power drops after about 1–4 s *(assumption)*, so wait 5 s. Today's code resets after 100 ms, which would turn the float back on.
