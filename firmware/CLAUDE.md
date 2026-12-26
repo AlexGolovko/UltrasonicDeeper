@@ -12,9 +12,12 @@ When a board change needs firmware work, add it there in the same step, with the
 
 ESP32-C3 only, on ESP-IDF v5.5.5. All versions are pinned. Do not run a plain `cargo update`: newer `libc` and `rustix` do not build with the pinned nightly Rust.
 
-- `src/lib.rs`: plain logic without ESP32 libraries, tested on the Mac.
+One module, one job. Logic without ESP32 libraries goes to `src/lib.rs` and is tested on the Mac; hardware modules stay thin and belong to `src/main.rs`.
+
+- Logic: `reading.rs` (the JSON message), `echo.rs` (depth from samples, echo as Base64), `tuss.rs` (SPI frames of the TUSS4470), `nmea.rs` (GPS lines), `power.rs` (when to switch off), `ds18b20.rs`, `log_buffer.rs`.
+- Hardware: `sonar.rs` (burst and listening), `battery.rs`, `gps.rs`, `temperature.rs`, `server.rs` (Wi-Fi and websockets), `logs.rs`, `pins.rs` (all pins).
 - `src/main.rs`: start order and the 200 ms loop. GPIO0 (power hold) must stay the first thing it sets.
-- `src/pins.rs`: all pins. `src/server.rs`: Wi-Fi and websockets. `src/logs.rs`: logs. `src/temperature.rs`: DS18B20.
+- The sonar and the battery share ADC1: use them one after the other, never from two threads.
 - `src/sampling.rs`: sampling test, only built with `--features sampling-test`.
 
 Setup, once:

@@ -22,6 +22,7 @@ Every file in this repo is either **tracked** or **gitignored**. `git status` mu
 ## Design philosophy
 
 - Keep it simple. Pick the plainest solution that works.
+- Keep it modular: small modules with one job each and clear edges between them. Split by job, not by size.
 - Less code is better. Prefer deleting or reusing code over adding it; no speculative abstractions.
 
 ## Rule: cost-efficient components
@@ -44,6 +45,15 @@ Float → phone contract: Wi-Fi AP `sonar`, websocket `ws://192.168.4.1:5000/son
 {"status": "200", "depth": "3.42", "battery": "3.95", "temperature": "14.5"}
 ```
 
-All values are strings. `status` `300` = no echo / out of range; `temperature` `-273` = sensor missing.
+All values are strings. `temperature` `-273` = sensor missing.
 
-This contract is shared by three places: firmware (`firmware/micropython/microdot_async_runner.py`), Android (`model/SonarData.kt`, `service/WebsocketService.kt`) and cloud (`SonarData` / `SonarDataDto` in trip-service). Change all of them together.
+| `status` | 0.4 (MicroPython) | 0.5 (Rust) |
+|---|---|---|
+| `200` | valid depth | valid depth |
+| `300` | no echo or out of range | not used |
+| `404` | not used | sonar works, no echo (`depth` `-1`) |
+| `500` | not used | sonar is broken (`depth` `-1`) |
+
+0.5 also sends `latitude` and `longitude` (left out without a GPS fix) and `echo` (Base64, left out with `500`). The app does not use the new codes and fields yet.
+
+This contract is shared by three places: firmware (`firmware/micropython/microdot_async_runner.py`, `firmware/rust/src/reading.rs`), Android (`model/SonarData.kt`, `service/WebsocketService.kt`) and cloud (`SonarData` / `SonarDataDto` in trip-service). Change all of them together.

@@ -4,6 +4,7 @@ use std::ffi::{c_int, c_void};
 use std::net::Ipv4Addr;
 use std::sync::atomic::{AtomicPtr, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Instant;
 
 use esp_idf_hal::modem::Modem;
 use esp_idf_svc::eventloop::EspSystemEventLoop;
@@ -110,11 +111,16 @@ impl Server {
         // Copy the list: the server thread needs it while we wait for that same thread to send.
         let clients = self.clients.lock().unwrap().clone();
         for mut client in clients {
+            let start = Instant::now();
             if let Err(e) = client.send(FrameType::Text(false), frame.as_bytes()) {
                 if !client.is_closed() {
                     log::warn!("/sonar client {} dropped: {e}", client.session());
                     close(client.session());
                 }
+            } else if start.elapsed().as_millis() >= SEND_LIMIT_MS as u128 {
+                // Perhaps only a part of the frame went out, which breaks all frames after it.
+                log::warn!("/sonar client {} dropped: too slow", client.session());
+                close(client.session());
             }
         }
     }

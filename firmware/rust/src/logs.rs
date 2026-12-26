@@ -12,7 +12,7 @@ use esp_idf_svc::http::server::ws::EspHttpWsDetachedSender;
 use esp_idf_svc::sys;
 use esp_idf_svc::ws::FrameType;
 use log::{Level, LevelFilter, Log, Metadata, Record};
-use sonar_firmware::LogBuffer;
+use sonar_firmware::log_buffer::LogBuffer;
 
 const BUFFER_BYTES: usize = 32 * 1024;
 /// Small enough to fit into the network buffer of a client that `can_send` accepts.

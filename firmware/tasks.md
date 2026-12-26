@@ -29,7 +29,7 @@ Board details: [design.md](../hardware/pcb/hardcore-sonar-0.5/design.md). **Do n
 
 ### Power
 
-**The base Rust firmware (`rust/`) never switches the float off and has no low-battery cutoff.** Use it on the bench only, until the tasks below are done.
+The Rust firmware (`rust/`) has code for the tasks below. None of it was tested on a board yet, so use it on the bench only.
 
 - [ ] Set GPIO0 high as the first thing at boot. Why: the float stays on only while the touch pad is held, until GPIO0 is high.
 - [ ] Measure the time from reset to GPIO0 high. It must be well under 1 s, because C48 keeps the power on for only about 1 s after a reset *(assumption)*.
@@ -51,16 +51,14 @@ Board details: [design.md](../hardware/pcb/hardcore-sonar-0.5/design.md). **Do n
 - [ ] Set the chip's filter for 200 kHz and send the burst on GPIO2.
 - [ ] Wait until the burst capacitors are charged before the next ping. Charging normally takes under 4 ms *(assumption)*.
 - [ ] Sample GPIO3 with the DMA ADC, with a sampling window of at least 1 µs. Why: the resistors on this line are too slow for a shorter one *(assumption)*.
-- [ ] Turn the echo into depth, and send `status` `300` when there is no echo. Strong echoes are cut flat at the top: that is normal.
+- [ ] Turn the echo into depth, and send `status` `404` when there is no echo, `500` when the sonar is broken. Strong echoes are cut flat at the top: that is normal.
 - [ ] If the echo is noisy, average several pings first. Why: there is only a small noise filter on this line (C49, 100 pF).
 - [ ] If the 22 V supply drops when the battery is nearly empty, use a lower transmit strength or switch off earlier.
 
 ### GPS
 
-A separate change, after the first depth reading.
-
 - [ ] Read NMEA text on GPIO20/21 at 115200 baud. `gps.py` is a starting point, but it accepts only `$GPGGA`; check which prefixes the module sends (for example `$GNGGA`).
-- [ ] Send the position to the phone. This changes the JSON message: firmware, Android and cloud together.
+- [ ] Send the position to the phone, in `latitude` and `longitude`. The app does not use them yet: a separate change.
 
 ## Current MicroPython firmware (XIAO floats)
 

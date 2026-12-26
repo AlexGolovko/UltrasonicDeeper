@@ -273,6 +273,6 @@ Charging, with the float on a Qi pad:
 
 ## Firmware
 
-**Do not flash the current firmware on this board.** It is written for the JSN-SR04T and drives pins that now belong to the sonar chip. 0.5 needs new firmware, which does not exist yet.
+**Do not flash the MicroPython firmware on this board.** It is written for the JSN-SR04T and drives pins that now belong to the sonar chip. 0.5 needs the Rust firmware in `firmware/rust/`, not tested on a board yet.
 
 Everything the firmware must do for this board is in [`firmware/tasks.md`](../../../firmware/tasks.md).

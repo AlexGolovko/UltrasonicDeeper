@@ -51,10 +51,14 @@ flowchart LR
 
 | Field | Meaning |
 |---|---|
-| `status` | `200` = valid reading, `300` = failed (no echo, or deeper than 37 m) |
+| `status` | `200` = valid reading. 0.4: `300` = failed (no echo, or deeper than 37 m). 0.5: `404` = no echo, `500` = sonar is broken |
 | `depth` | metres |
 | `battery` | volts (cell voltage) |
 | `temperature` | °C from DS18B20; `-273` = sensor not found |
+| `latitude`, `longitude` | only 0.5: the float's own GPS position; left out without a fix |
+| `echo` | only 0.5: the echo strength over 50 m, one byte per 36 µs, Base64; left out with `500` |
+
+The app does not use `404`, `500`, the position or the echo yet.
 
 The float is a dumb sensor that only **pushes**. The phone does GPS, storage, maps and UI.
 
@@ -119,7 +123,7 @@ air   = (331.5 + 0.6·T) × echo_time / 2   # air test mode
 
 ### Rust, for `hardcore-sonar` 0.5
 
-Folder [`firmware/rust/`](firmware/rust/), target **ESP32-C3, Rust on ESP-IDF 5.5**. It builds, but has not run on a board yet (Dec 2026). This is the base: Wi-Fi `sonar`, the same websocket `/sonar`, water temperature, and full logs over USB and `ws://192.168.4.1:5000/logs`. Depth, battery, GPS and power-off are not in it yet, so the app shows "no depth". Bench use only: it never switches the float off.
+Folder [`firmware/rust/`](firmware/rust/), target **ESP32-C3, Rust on ESP-IDF 5.5**. It builds, but has not run on a board yet (Dec 2026). It has Wi-Fi `sonar`, the same websocket `/sonar`, depth and echo from the TUSS4470, battery, water temperature, GPS position, and full logs over USB and `ws://192.168.4.1:5000/logs`. It switches the float off after 10 minutes without a client, or at 3.2 V *(assumption)*.
 
 Files and commands: [`firmware/CLAUDE.md`](firmware/CLAUDE.md).
 
@@ -242,7 +246,7 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 
 1. `tuss4470-first-depth`: one TUSS4470 depth reading in water, on `hardcore-sonar` 0.5 (schematic and layout done; fit test, order and firmware next; unblocks everything echo-related).
 2. `stream-echo-profile`: send the TUSS4470 echo envelope alongside depth (extends the `sonar-stream` spec).
-3. `onboard-gps`: ATGM336H-6N-74 GPS module on `hardcore-sonar` 0.5 (schematic and layout done). Streaming the position to the phone is a separate change: firmware, Android and cloud together.
+3. `onboard-gps`: ATGM336H-6N-74 GPS module on `hardcore-sonar` 0.5 (schematic and layout done). The Rust firmware sends the position; using it in the app is a separate change.
 4. `light-float`: battery and case sized for 8 h and casting weight; water switch-on.
 5. `echo-views`: echo, fish and bottom structure views in the app.
 6. `trip-sync`: deploy TripService and sync trips automatically.
@@ -350,13 +354,13 @@ UltrasonicDeeper/
 
 1. **Get one depth reading in water with the TUSS4470 on 0.5.** The schematic and layout are done (Dec 2026); next are the fit test, the order and new firmware. Plan with steps and checks: [`hardware/tuss4470-prototype-plan.md`](hardware/tuss4470-prototype-plan.md). Requirements: [spec §7](hardware/hardware-spec.md#7-goal-hardware-next-generation-05--tuss4470). Goal for later (owner, Dec 2026): get the ~€25 200 kHz "Cheap Bathymetry" transducer from the [Open Echo list](https://github.com/Neumi/open_echo#transducers) ([Alibaba listing](https://www.alibaba.com/product-detail/Range-customization-lakes-river-surveys-no_1600829423846.html), hard to order; size and weight unknown). Backup: BBDM-200K-UW, supplier asked on 22 Dec 2026. Open Echo has no licence file, so our circuit is drawn from TI's datasheet and only compared with it.
 2. ~~Which PCB was actually built and tested?~~ `hardcore-sonar` 0.4: JLCPCB bare board, hand-assembled, worked in water (owner, Dec 2026). The "christ pcb" is probably this cross-shaped board (хрест = cross) *(guess)*.
-3. New firmware for 0.5: the Rust base is written and waits for a test on a board; depth, battery, GPS and power-off come next. Tasks are in [`firmware/tasks.md`](firmware/tasks.md). Port firmware to `hardcore-sonar` 0.4. Reading GPS needs 0.5 and its new firmware: 0.4 has no GPS fitted (start from `gps.py`, which accepts only `$GPGGA`).
+3. New firmware for 0.5: the Rust firmware is written, with depth, battery, GPS and power-off, and waits for a test on a board. Tasks are in [`firmware/tasks.md`](firmware/tasks.md). Port firmware to `hardcore-sonar` 0.4. Reading GPS needs 0.5 and its new firmware: 0.4 has no GPS fitted (start from `gps.py`, which accepts only `$GPGGA`).
 4. ~~Confirm what the AUIRF7343Q switches.~~ It is the main power switch (schematic, Dec 2026). Other schematic findings: see [hardware spec §8](hardware/hardware-spec.md#8-findings-to-check-before-the-next-board).
 5. Field results: photos, measured accuracy vs. a reference depth (also asked in issue #53).
 6. Deploy TripService or drop it; point `CLOUD_URL` at a real host.
 7. Faster offline maps (issue #52).
 8. **Security:** move Wi-Fi credentials out of `firmware/micropython/boot.py` into a git-ignored `secrets.py` and change that password. It is in the public history.
-9. **Tech debt, battery safety:** `hardcore-sonar` 0.4 and 0.5 have no low-battery cutoff (on 0.5 it is a firmware task). 0.4 also has no battery temperature check while charging; 0.5 has wire holes for a sensor. Cheap fixes: [hardware spec §8](hardware/hardware-spec.md#tech-debt-battery-safety).
+9. **Tech debt, battery safety:** `hardcore-sonar` 0.4 and 0.5 have no low-battery cutoff in hardware. On 0.5 the firmware switches off at 3.2 V *(not tested on a board)*. 0.4 also has no battery temperature check while charging; 0.5 has wire holes for a sensor. Cheap fixes: [hardware spec §8](hardware/hardware-spec.md#tech-debt-battery-safety).
 10. **Tech debt, echo noise filter:** `hardcore-sonar` 0.5 has only a small 100 pF capacitor (C49) on the echo line (GPIO3, about 32 mm from the TUSS4470 to the ESP32). The owner will not solder small parts by hand (Dec 2026), so it cannot be changed on a finished board. If the bench test shows noise, first average several readings in firmware. If that is not enough, raise C49 to about 1 nF in the next board version. Not 100 nF: it would blur depth by about 60 cm *(estimate)*.
 
 ---

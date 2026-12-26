@@ -135,7 +135,7 @@ The next sonar board is `hardcore-sonar` 0.5 with a TI **TUSS4470** sonar front 
 | H2 | Light enough to cast with a feeder rod | **≤ 60 g** total, Ø ≤ 70 mm *(proposal, owner to confirm)* | Kitchen scale |
 | H3 | Runtime | **≥ 8 h** continuous streaming | Bench discharge log |
 | H4 | Battery logged | Battery voltage in every reading (already in stream) | App history |
-| H5 | GPS on board | ATGM336H-6N-74 on GPIO20/21, in the 0.5 schematic (owner, Dec 2026). Sending the position to the phone is a separate change | Fix time |
+| H5 | GPS on board | ATGM336H-6N-74 on GPIO20/21, in the 0.5 schematic (owner, Dec 2026). The Rust firmware sends the position; using it in the app is a separate change | Fix time |
 | H6 | Switches on in water | Water-contact or capacitive wake *(idea, not checked)* | Dunk test |
 | H8 | Shallowest depth | **0.5–1 m** (owner, Dec 2026) | Tank or pier, vs. a tape |
 | H7 | Sealed, wireless charging | Qi, no openings; IP67-style | Submersion test |

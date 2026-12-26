@@ -6,7 +6,7 @@ use std::time::Duration;
 use esp_idf_hal::gpio::Gpio4;
 use esp_idf_hal::onewire::OWDriver;
 use esp_idf_svc::sys::EspError;
-use sonar_firmware::decode_ds18b20;
+use sonar_firmware::ds18b20;
 
 // There is only one sensor, so it is not addressed by its number.
 const SKIP_ROM: u8 = 0xCC;
@@ -71,5 +71,5 @@ fn read(bus: &OWDriver) -> Result<Option<f32>, EspError> {
     let mut data = [0; 9];
     bus.read(&mut data)?;
     // 85 °C is what the sensor reports after power-up, before it has measured.
-    Ok(decode_ds18b20(&data).filter(|value| *value != 85.0))
+    Ok(ds18b20::decode(&data).filter(|value| *value != 85.0))
 }
