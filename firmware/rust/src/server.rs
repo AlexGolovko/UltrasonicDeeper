@@ -62,6 +62,8 @@ pub fn start(modem: Modem<'static>) -> Result<Server, EspError> {
     http.ws_handler("/logs", None, |conn| {
         if conn.is_new() {
             crate::logs::set_reader(accept(conn, "/logs")?);
+            // This client missed the start of the log.
+            log::info!("sonar firmware {}", crate::VERSION);
         } else if conn.is_closed() {
             log::info!("/logs client {} left", conn.session());
         } else {

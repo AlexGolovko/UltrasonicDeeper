@@ -23,6 +23,9 @@ use sonar_firmware::echo;
 use sonar_firmware::power::SwitchOff;
 use sonar_firmware::reading::{self, Reading};
 
+/// Version and git commit of this build.
+pub const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), " (", env!("COMMIT"), ")");
+
 const FRAME_PERIOD: Duration = Duration::from_millis(200);
 /// Frames between LED changes while waiting for a client: 1 s on, 1 s off.
 const WAITING_BLINK: u32 = 5;
@@ -54,8 +57,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     led.set_high()?;
     logs::start()?;
     log::info!(
-        "sonar firmware {}, last restart: {:?}, free memory: {} bytes",
-        env!("CARGO_PKG_VERSION"),
+        "sonar firmware {VERSION}, last restart: {:?}, free memory: {} bytes",
         ResetReason::get(),
         free_memory(),
     );

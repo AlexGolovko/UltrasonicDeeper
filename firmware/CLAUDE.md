@@ -48,9 +48,17 @@ websocat ws://192.168.4.1:5000/logs | tee float.log   # log over Wi-Fi "sonar"
 websocat -bU ws://192.168.4.1:5000/raw > pings.raw    # all samples, until Ctrl+C
 ```
 
+The log shows the commit of the build at the start and when a `/logs` client joins: `sonar firmware 0.1.0 (a7a110c)`. `+changes` after it means that `rust/` had uncommitted changes.
+
 Never log the Wi-Fi password. `logs.rs` hides the debug lines of `esp_idf_svc::wifi`, because they print it.
 
 `pings.raw` holds 11,232 bytes per ping. With numpy: `np.fromfile("pings.raw", "<u2")`, cut it to whole pings, then `.reshape(-1, 5616)`. Use it to tune `MIN_ABOVE_NOISE` and `BLIND` in `echo.rs`.
+
+After changing `reading.rs` or `docs/sonar-api.yaml`, check that they still match. CI does the same (`.github/workflows/sonar-api.yaml`). From `docs/api-check/`:
+
+```bash
+npm ci && npm run check
+```
 
 Sampling test (does the ADC keep up while Wi-Fi runs?): flash with `cargo run --release --features sampling-test`, join Wi-Fi `sonar`, then run `python3 check_samples.py` (10 minutes). Flash the normal build again afterwards.
 

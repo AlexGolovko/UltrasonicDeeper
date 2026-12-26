@@ -46,6 +46,10 @@ fp-info-cache
 # datasheet PDFs: local only, lists and checksums are tracked
 hardware/pcb/*/datasheets/*.pdf
 
+# packages of the API check
+docs/api-check/node_modules/
+!docs/api-check/package-lock.json
+
 # logs and sonar recordings from the float
 firmware/rust/*.log
 firmware/rust/*.raw

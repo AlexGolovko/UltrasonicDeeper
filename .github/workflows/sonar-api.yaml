@@ -1,0 +1,25 @@
+name: Sonar API
+
+on:
+  push:
+    paths:
+      - "docs/sonar-api.yaml"
+      - "docs/api-check/**"
+      - "firmware/rust/src/reading.rs"
+      - ".github/workflows/sonar-api.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ./docs/api-check
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci
+      - run: npm run check

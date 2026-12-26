@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node check.js"
+  },
+  "dependencies": {
+    "@asyncapi/parser": "3.6.6",
+    "ajv": "8.20.0"
+  }
+}
