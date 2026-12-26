@@ -237,7 +237,7 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 | Battery in history | Sent live, stored per reading in Room | Show it in trip history views |
 | GPS on board | Phone GPS; `gps.py` parser only; ATGM336H-6N-74 on the routed 0.5 board | Build 0.5, then firmware |
 | Water switch-on | Manual (touch button) | Design needed: water-contact pads or capacitive sensing *(idea, not checked)* |
-| iPhone | Android only (Kotlin + Compose) | Choose cross-platform approach |
+| iPhone | Android only (Kotlin + Compose) | Build a separate Swift app, live depth first |
 | Echo / fish / bottom views | Depth only | Needs echo data first |
 | Auto sync | Manual, localhost backend | Deploy TripService, background sync |
 | Shared anonymous maps | None | Aggregation + privacy threshold in TripService |
@@ -251,7 +251,7 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 5. `echo-views`: echo, fish and bottom structure views in the app.
 6. `trip-sync`: deploy TripService and sync trips automatically.
 7. `shared-depth-maps`: anonymous merged maps with a minimum-contributors rule.
-8. `ios-app`: iPhone support (decide the approach first).
+8. `ios-live-depth`: first iPhone app, live depth only. Tested with a [fake float](mobile/ios/README.md#fake-float) until a board exists.
 
 ---
 
@@ -284,6 +284,7 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 | 0.5 design review: battery temperature sensor on wires, reversed-battery protection, power hold during a restart, 100 pF on the echo line, more distance and ground around echo and high-voltage lines | Found by checking the design before ordering. No new fee; not tested (owner, Dec 2026) | [0.5 design](hardware/pcb/hardcore-sonar-0.5/design.md#fixes-from-the-design-review) |
 | `hardcore-sonar` 0.4 is the hardware baseline; its EasyEDA export lives in git | Last working board; EasyEDA is a private cloud account, git keeps a copy (Dec 2026) | [hardware spec](hardware/hardware-spec.md) |
 | Datasheets live in each board folder (`hardware/pcb/<board>/datasheets/`): 0.4 has all complex parts, later versions only the new ones | One source of truth per board version. PDFs stay on the Mac and out of git, because the repo is public and the documents are copyrighted; git tracks the list, links, revisions and checksums (owner, Dec 2026) | [0.4](hardware/pcb/hardcore-sonar-0.4/datasheets/README.md), [0.5](hardware/pcb/hardcore-sonar-0.5/datasheets/README.md) |
+| Two separate apps, Swift for iPhone and Kotlin for Android, with no shared code. iPhone first | Simple to start, and the owner has an iPhone but no Android test phone. Cost: features are written twice (owner, Dec 2026) | [`mobile/ios/`](mobile/ios/README.md) |
 | Sonar chip: **TUSS4470** instead of PGA460 (replaces "next generation = 0.4 + PGA460") | Full analogue echo instead of 128 points per ping, no transformer, better JLCPCB stock, and shown to work in water by Open Echo. Costs more ESP32 pins (about 6) and more firmware. The circuit goes straight onto our own board, no Open Echo shield (owner, Dec 2026) | [Open Echo](https://github.com/Neumi/open_echo), [spec §7](hardware/hardware-spec.md#7-goal-hardware-next-generation-05--tuss4470) |
 | Sonar firmware in **Rust** (`esp-idf-svc`, on top of ESP-IDF), replacing MicroPython on the TUSS4470 board | MicroPython 1.20 has no fast (DMA) ADC. The owner wants to try Rust, and strict compiler errors help an AI agent check its work. `esp-hal` has no DMA ADC on the C3 yet (owner, Dec 2026) | [spec §7](hardware/hardware-spec.md#7-goal-hardware-next-generation-05--tuss4470) |
 
@@ -314,7 +315,8 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 UltrasonicDeeper/
 ├── README.md                 this page
 ├── docs/
-│   └── sonar-api.yaml        float → app contract (AsyncAPI)
+│   ├── sonar-api.yaml        float → app contract (AsyncAPI)
+│   └── api-check/            spec check and fake float (Node)
 ├── firmware/
 │   ├── tasks.md              firmware work that the hardware needs
 │   ├── rust/                 float firmware for hardcore-sonar 0.5 (ESP32-C3)
@@ -322,7 +324,7 @@ UltrasonicDeeper/
 │   └── pga460/               PGA460 UART experiments (MicroPython, Oct 2024)
 ├── mobile/
 │   ├── android/              Android app (Kotlin + Compose)
-│   └── ios/                  goal, not started
+│   └── ios/                  iPhone app, not started; how to run the fake float
 ├── cloud/
 │   ├── trip-service/         backend (Spring Boot + MongoDB)
 │   ├── web/                  web app (Angular + Leaflet)
@@ -366,6 +368,15 @@ UltrasonicDeeper/
 10. **Tech debt, echo noise filter:** `hardcore-sonar` 0.5 has only a small 100 pF capacitor (C49) on the echo line (GPIO3, about 32 mm from the TUSS4470 to the ESP32). The owner will not solder small parts by hand (Dec 2026), so it cannot be changed on a finished board. If the bench test shows noise, first average several readings in firmware. If that is not enough, raise C49 to about 1 nF in the next board version. Not 100 nF: it would blur depth by about 60 cm *(estimate)*.
 11. **Tech debt, Wi-Fi password:** the Rust firmware for 0.5 takes one password from `firmware/rust/.env` when it is built, so every float from the same build shares it, and it can be read from the built file. The CI build uses a public test password. Accepted for the prototype (owner, Dec 2026). Before giving floats to other people: make a random password on first start, keep it in the float's memory (NVS), show it over USB only, and put it on the float as a Wi-Fi QR code.
 12. **Tech debt, firmware update over Wi-Fi:** the Rust firmware for 0.5 can only be updated over USB. Accepted for the prototype (owner, Dec 2026). **Decide before sealing the first case:** if USB cannot be reached, fixing a bug means opening it. The update needs a flash layout with room for two firmwares (about 1.24 MB each, the flash is 4 MB), and that new layout must itself be flashed over USB once. The float must go back to the old firmware if the new one does not start. Anyone with the Wi-Fi password could update the float, so fix the shared password (item 11) first.
+13. **Tech debt, Android app:** the iPhone app comes first, and there is no Android test phone now (owner, Dec 2026). Found by reading the code, not tested on a phone:
+    - `404` and `500` from 0.5 are ignored, so an old depth stays on screen. Silence after the first message is not noticed either.
+    - It likely crashes from about 27.5 m: the depth colours end at 27 m.
+    - Points without phone GPS are saved in central Kyiv, the start value of the location.
+    - The float's position and `echo` are not used.
+    - Battery volts are shown with `%`.
+    - osmdroid is archived, and bulk download of map tiles from openstreetmap.org breaks its tile policy.
+    - The reconnect fix is in the code, but not tested on a phone.
+    - The connect steps in `MainActivity.kt` still name the old "microsonar" Wi-Fi.
 
 ---
 
