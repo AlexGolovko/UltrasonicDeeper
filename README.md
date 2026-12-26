@@ -58,7 +58,7 @@ flowchart LR
 | `latitude`, `longitude` | only 0.5: the float's own GPS position; left out without a fix |
 | `echo` | only 0.5: the echo strength over 50 m, one byte per 36 µs, Base64; left out with `500` |
 
-Full description for 0.5 (AsyncAPI), with `/logs`: [`docs/sonar-api.yaml`](docs/sonar-api.yaml). The app does not use `404`, `500`, the position or the echo yet.
+Full description for 0.5 (AsyncAPI), with `/raw` (all samples, for tuning) and `/logs`: [`docs/sonar-api.yaml`](docs/sonar-api.yaml). The app does not use `404`, `500`, the position or the echo yet.
 
 The float is a dumb sensor that only **pushes**. The phone does GPS, storage, maps and UI.
 

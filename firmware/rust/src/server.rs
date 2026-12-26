@@ -1,4 +1,4 @@
-//! Wi-Fi access point `sonar` and the websockets `/sonar` and `/logs`.
+//! Wi-Fi access point `sonar` and the websockets `/sonar`, `/raw` and `/logs`.
 
 use std::ffi::{c_int, c_void};
 use std::net::Ipv4Addr;
@@ -23,12 +23,9 @@ use esp_idf_svc::ws::FrameType;
 const SSID: &str = "sonar";
 const ADDRESS: Ipv4Addr = Ipv4Addr::new(192, 168, 4, 1);
 const PORT: u16 = 5000;
-/// 3 for `/sonar`, 1 for `/logs`, 1 so that a new `/logs` client can replace a vanished one.
-const MAX_CONNECTIONS: usize = if cfg!(feature = "sampling-test") {
-    6
-} else {
-    5
-};
+/// 3 for `/sonar`, 1 for `/raw` (or `/samples` in the sampling test), 1 for `/logs`,
+/// 1 so that a new `/logs` client can replace a vanished one.
+const MAX_CONNECTIONS: usize = 6;
 /// A client that takes longer than this to accept a frame is dropped.
 const SEND_LIMIT_MS: i64 = 500;
 
@@ -43,7 +40,8 @@ type Clients = Arc<Mutex<Vec<EspHttpWsDetachedSender>>>;
 pub struct Server {
     // The server stops when this is dropped.
     _http: EspHttpServer<'static>,
-    clients: Clients,
+    readers: Clients,
+    raw_readers: Clients,
     // Wi-Fi stops when this is dropped.
     _wifi: BlockingWifi<EspWifi<'static>>,
 }
@@ -59,20 +57,8 @@ pub fn start(modem: Modem<'static>) -> Result<Server, EspError> {
     .map_err(|e| e.0)?;
     SERVER.store(http.handle(), Ordering::Relaxed);
 
-    let clients = Clients::default();
-    let list = clients.clone();
-    http.ws_handler("/sonar", None, move |conn| {
-        if conn.is_new() {
-            list.lock().unwrap().push(accept(conn, "/sonar")?);
-        } else if conn.is_closed() {
-            log::info!("/sonar client {} left", conn.session());
-            let session = conn.session();
-            list.lock().unwrap().retain(|c| c.session() != session);
-        } else {
-            ignore_message(conn)?;
-        }
-        Ok::<_, EspError>(())
-    })?;
+    let readers = add_channel(&mut http, "/sonar")?;
+    let raw_readers = add_channel(&mut http, "/raw")?;
     http.ws_handler("/logs", None, |conn| {
         if conn.is_new() {
             crate::logs::set_reader(accept(conn, "/logs")?);
@@ -96,32 +82,71 @@ pub fn start(modem: Modem<'static>) -> Result<Server, EspError> {
 
     Ok(Server {
         _http: http,
-        clients,
+        readers,
+        raw_readers,
         _wifi: wifi,
     })
 }
 
 impl Server {
+    /// Clients of `/sonar` and `/raw` together.
     pub fn client_count(&self) -> usize {
-        self.clients.lock().unwrap().len()
+        self.readers.lock().unwrap().len() + self.raw_readers.lock().unwrap().len()
     }
 
-    /// Sends one frame to every `/sonar` client.
-    pub fn send(&self, frame: &str) {
-        // Copy the list: the server thread needs it while we wait for that same thread to send.
-        let clients = self.clients.lock().unwrap().clone();
-        for mut client in clients {
-            let start = Instant::now();
-            if let Err(e) = client.send(FrameType::Text(false), frame.as_bytes()) {
-                if !client.is_closed() {
-                    log::warn!("/sonar client {} dropped: {e}", client.session());
-                    close(client.session());
-                }
-            } else if start.elapsed().as_millis() >= SEND_LIMIT_MS as u128 {
-                // Perhaps only a part of the frame went out, which breaks all frames after it.
-                log::warn!("/sonar client {} dropped: too slow", client.session());
+    /// Sends one reading to every `/sonar` client.
+    pub fn send(&self, reading: &str) {
+        send_to_all(
+            &self.readers,
+            "/sonar",
+            FrameType::Text(false),
+            reading.as_bytes(),
+        );
+    }
+
+    /// Sends all samples of one ping to every `/raw` client: 2 bytes each, lowest byte first.
+    pub fn send_raw(&self, samples: &[u16]) {
+        if self.raw_readers.lock().unwrap().is_empty() {
+            return;
+        }
+        let bytes: Vec<u8> = samples.iter().flat_map(|s| s.to_le_bytes()).collect();
+        send_to_all(&self.raw_readers, "/raw", FrameType::Binary(false), &bytes);
+    }
+}
+
+/// Adds a websocket that only sends, and returns the list of its clients.
+fn add_channel(http: &mut EspHttpServer<'static>, path: &'static str) -> Result<Clients, EspError> {
+    let clients = Clients::default();
+    let list = clients.clone();
+    http.ws_handler(path, None, move |conn| {
+        if conn.is_new() {
+            list.lock().unwrap().push(accept(conn, path)?);
+        } else if conn.is_closed() {
+            log::info!("{path} client {} left", conn.session());
+            let session = conn.session();
+            list.lock().unwrap().retain(|c| c.session() != session);
+        } else {
+            ignore_message(conn)?;
+        }
+        Ok::<_, EspError>(())
+    })?;
+    Ok(clients)
+}
+
+fn send_to_all(clients: &Clients, path: &str, frame_type: FrameType, frame: &[u8]) {
+    // Copy the list: the server thread needs it while we wait for that same thread to send.
+    let clients = clients.lock().unwrap().clone();
+    for mut client in clients {
+        let start = Instant::now();
+        if let Err(e) = client.send(frame_type, frame) {
+            if !client.is_closed() {
+                log::warn!("{path} client {} dropped: {e}", client.session());
                 close(client.session());
             }
+        } else if start.elapsed().as_millis() >= SEND_LIMIT_MS as u128 {
+            // Perhaps only a part of the frame went out, which breaks all frames after it.
+            log::warn!("{path} client {} dropped: too slow", client.session());
+            close(client.session());
         }
     }
 }

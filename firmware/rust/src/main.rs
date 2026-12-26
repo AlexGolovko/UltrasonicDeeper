@@ -81,6 +81,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         let result = sonar.ping();
         #[cfg(feature = "sampling-test")]
         let result: Result<&[u16], Box<dyn Error>> = Err("off during the sampling test".into());
+        let samples = result.as_ref().ok().copied();
         let sonar_reading = to_reading(result, &mut sonar_error);
         if let Some(new) = battery.poll() {
             volts = new;
@@ -97,6 +98,9 @@ fn run() -> Result<(), Box<dyn Error>> {
         if clients > 0 {
             switch_off.client_seen(Instant::now());
             server.send(&reading.to_json());
+            if let Some(samples) = samples {
+                server.send_raw(samples);
+            }
             led.toggle()?;
         } else if frame % WAITING_BLINK == 0 {
             led.toggle()?;

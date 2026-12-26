@@ -45,6 +45,6 @@ Float → phone contract: Wi-Fi AP `sonar`, websocket `ws://192.168.4.1:5000/son
 {"status": "200", "depth": "3.42", "battery": "3.95", "temperature": "14.5"}
 ```
 
-All values are strings. The full contract for 0.5 (status codes, special values, GPS, `echo`, `/logs`) is [`docs/sonar-api.yaml`](docs/sonar-api.yaml), in AsyncAPI, written by hand. 0.4 differs: it sends only these four fields, and `300` for no echo or out of range. The app does not use the new codes and fields of 0.5 yet.
+All values are strings. The full contract for 0.5 (status codes, special values, GPS, `echo`, `/raw`, `/logs`) is [`docs/sonar-api.yaml`](docs/sonar-api.yaml), in AsyncAPI, written by hand. 0.4 differs: it sends only these four fields, and `300` for no echo or out of range. The app does not use the new codes and fields of 0.5 yet.
 
 This contract is shared by three places: firmware (`firmware/micropython/microdot_async_runner.py`, `firmware/rust/src/reading.rs`), Android (`model/SonarData.kt`, `service/WebsocketService.kt`) and cloud (`SonarData` / `SonarDataDto` in trip-service). Change all of them together, and the spec with them.

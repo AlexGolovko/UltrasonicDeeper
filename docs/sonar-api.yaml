@@ -11,7 +11,8 @@ info:
 
     The 0.4 firmware (MicroPython) has the same server and `/sonar`, with these differences:
     it sends only `status`, `depth`, `battery` and `temperature`, it uses `status` `300` for
-    "no echo or out of range" in place of `404` and `500`, and it has no `/logs`.
+    "no echo or out of range" in place of `404` and `500`, and it has no `/raw` and
+    no `/logs`.
 
 defaultContentType: application/json
 
@@ -30,6 +31,15 @@ channels:
     messages:
       reading:
         $ref: '#/components/messages/reading'
+  raw:
+    address: /raw
+    description: |
+      All samples of every ping, for tuning the sonar in water. Not for the app: it is about
+      56 KB per second. Meant for one client. A client that needs more than 500 ms to accept a
+      message is disconnected, and until then it delays `/sonar` too.
+    messages:
+      samples:
+        $ref: '#/components/messages/samples'
   logs:
     address: /logs
     description: |
@@ -44,6 +54,11 @@ operations:
     summary: The float sends one reading about every 200 ms.
     channel:
       $ref: '#/channels/sonar'
+  sendSamples:
+    action: send
+    summary: The float sends the samples right after the reading that it made from them.
+    channel:
+      $ref: '#/channels/raw'
   sendLogLines:
     action: send
     summary: The float sends the stored log lines first, then new ones as they appear.
@@ -82,6 +97,16 @@ components:
             depth: '-1'
             battery: '3.95'
             temperature: '-273'
+    samples:
+      summary: The samples of one ping, as a binary frame. Nothing is sent while the sonar is broken.
+      contentType: application/octet-stream
+      payload:
+        type: string
+        format: binary
+        description: |
+          Always 11232 bytes: 5616 samples of 2 bytes, lowest byte first. Each sample is the echo
+          strength from 0 to 4095, not filtered. There is one sample every 12 µs, about 0.9 cm of
+          depth. Sample 0 is the start of the burst, the last one is about 50 m.
     logLines:
       summary: One or more log lines, as a text frame.
       contentType: text/plain

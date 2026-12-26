@@ -45,9 +45,12 @@ cargo build --release                            # the first build downloads ESP
 cargo run --release                              # build, flash over USB, show the log
 espflash monitor | tee float.log                 # log over USB, including crash reports
 websocat ws://192.168.4.1:5000/logs | tee float.log   # log over Wi-Fi "sonar"
+websocat -bU ws://192.168.4.1:5000/raw > pings.raw    # all samples, until Ctrl+C
 ```
 
 Never log the Wi-Fi password. `logs.rs` hides the debug lines of `esp_idf_svc::wifi`, because they print it.
+
+`pings.raw` holds 11,232 bytes per ping. With numpy: `np.fromfile("pings.raw", "<u2")`, cut it to whole pings, then `.reshape(-1, 5616)`. Use it to tune `MIN_ABOVE_NOISE` and `BLIND` in `echo.rs`.
 
 Sampling test (does the ADC keep up while Wi-Fi runs?): flash with `cargo run --release --features sampling-test`, join Wi-Fi `sonar`, then run `python3 check_samples.py` (10 minutes). Flash the normal build again afterwards.
 
