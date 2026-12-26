@@ -208,7 +208,7 @@ The source lives in Autodesk hub "deep mapper" (Hub ID `gmail3765917`), project 
 Set by the owner in Dec 2026. Every new feature should say which of these goals it moves forward.
 
 **Float (sonar)**
-- High-frequency transducer with real echo processing (full echo envelope, not only time of flight), so the app can show fish and bottom structure. Current path: TI TUSS4470 + a 200 kHz water transducer (first choice and backup picked, not ordered yet).
+- High-frequency transducer with real echo processing (full echo envelope, not only time of flight), so the app can show fish and bottom structure. Current path: TI TUSS4470 + a 200 kHz water transducer (LH-SS200-02A chosen, not ordered yet).
 - Wireless (Qi) charging, sealed case.
 - As light as possible, so it can be cast with a feeder rod.
 - At least 8 h on one charge.
@@ -356,7 +356,7 @@ UltrasonicDeeper/
 
 ## Open questions & next steps
 
-1. **Get one depth reading in water with the TUSS4470 on 0.5.** The schematic and layout are done (Dec 2026); next are the fit test, the order and new firmware. Plan with steps and checks: [`hardware/tuss4470-prototype-plan.md`](hardware/tuss4470-prototype-plan.md). Requirements: [spec §7](hardware/hardware-spec.md#7-goal-hardware-next-generation-05--tuss4470). Goal for later (owner, Dec 2026): get the ~€25 200 kHz "Cheap Bathymetry" transducer from the [Open Echo list](https://github.com/Neumi/open_echo#transducers) ([Alibaba listing](https://www.alibaba.com/product-detail/Range-customization-lakes-river-surveys-no_1600829423846.html), hard to order; size and weight unknown). Backup: BBDM-200K-UW, supplier asked on 22 Dec 2026. Open Echo has no licence file, so our circuit is drawn from TI's datasheet and only compared with it.
+1. **Get one depth reading in water with the TUSS4470 on 0.5.** The schematic and layout are done (Dec 2026); next are the fit test, the order and new firmware. Plan with steps and checks: [`hardware/tuss4470-prototype-plan.md`](hardware/tuss4470-prototype-plan.md). Requirements: [spec §7](hardware/hardware-spec.md#7-goal-hardware-next-generation-05--tuss4470). Transducer chosen (owner, 25 Dec 2026), not ordered yet: LH-SS200-02A, the ~€25 200 kHz "Cheap Bathymetry" type from the [Open Echo list](https://github.com/Neumi/open_echo#transducers) ([Alibaba listing](https://www.alibaba.com/product-detail/Range-customization-lakes-river-surveys-no_1600829423846.html), size and weight unknown; most likely needs a new case bottom). Next steps: [0.5 task list](hardware/pcb/hardcore-sonar-0.5/tasks.md#sonar-transducer). Open Echo has no licence file, so our circuit is drawn from TI's datasheet and only compared with it.
 2. ~~Which PCB was actually built and tested?~~ `hardcore-sonar` 0.4: JLCPCB bare board, hand-assembled, worked in water (owner, Dec 2026). The "christ pcb" is probably this cross-shaped board (хрест = cross) *(guess)*.
 3. New firmware for 0.5: the Rust firmware is written, with depth, battery, GPS and power-off, and waits for a test on a board. Tasks are in [`firmware/tasks.md`](firmware/tasks.md). Port firmware to `hardcore-sonar` 0.4. Reading GPS needs 0.5 and its new firmware: 0.4 has no GPS fitted (start from `gps.py`, which accepts only `$GPGGA`).
 4. ~~Confirm what the AUIRF7343Q switches.~~ It is the main power switch (schematic, Dec 2026). Other schematic findings: see [hardware spec §8](hardware/hardware-spec.md#8-findings-to-check-before-the-next-board).
