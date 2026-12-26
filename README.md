@@ -362,6 +362,7 @@ UltrasonicDeeper/
 8. **Security:** move Wi-Fi credentials out of `firmware/micropython/boot.py` into a git-ignored `secrets.py` and change that password. It is in the public history.
 9. **Tech debt, battery safety:** `hardcore-sonar` 0.4 and 0.5 have no low-battery cutoff in hardware. On 0.5 the firmware switches off at 3.2 V *(not tested on a board)*. 0.4 also has no battery temperature check while charging; 0.5 has wire holes for a sensor. Cheap fixes: [hardware spec §8](hardware/hardware-spec.md#tech-debt-battery-safety).
 10. **Tech debt, echo noise filter:** `hardcore-sonar` 0.5 has only a small 100 pF capacitor (C49) on the echo line (GPIO3, about 32 mm from the TUSS4470 to the ESP32). The owner will not solder small parts by hand (Dec 2026), so it cannot be changed on a finished board. If the bench test shows noise, first average several readings in firmware. If that is not enough, raise C49 to about 1 nF in the next board version. Not 100 nF: it would blur depth by about 60 cm *(estimate)*.
+11. **Tech debt, Wi-Fi password:** the Rust firmware for 0.5 takes one password from `firmware/rust/.env` when it is built, so every float from the same build shares it, and it can be read from the built file. The CI build uses a public test password. Accepted for the prototype (owner, Dec 2026). Before giving floats to other people: make a random password on first start, keep it in the float's memory (NVS), show it over USB only, and put it on the float as a Wi-Fi QR code.
 
 ---
 
