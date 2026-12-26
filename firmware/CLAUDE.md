@@ -31,6 +31,12 @@ cp rust/.env.example rust/.env                                       # then set 
 
 The password ends up inside the built firmware: never commit or share built files.
 
+CI (`.github/workflows/firmware.yaml`) tests and builds every push that changes `rust/`. Its artifact `sonar-firmware-<commit>` has the public test password `sonar-ci-test`, so use it for tests only. Unzip and flash it (this also erases the saved settings):
+
+```bash
+espflash write-bin --chip esp32c3 0x0 sonar-firmware.bin
+```
+
 From `rust/`:
 
 ```bash

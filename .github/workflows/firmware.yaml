@@ -1,0 +1,64 @@
+name: Firmware
+
+on:
+  push:
+    paths:
+      - "firmware/rust/**"
+      - ".github/workflows/firmware.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: ./firmware/rust
+    steps:
+      - uses: actions/checkout@v7
+
+      # ESP-IDF and the Rust packages: about 5 GB unpacked.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/bin/ldproxy
+            ~/.cargo/registry
+            firmware/rust/.embuild
+          key: firmware-${{ hashFiles('firmware/rust/Cargo.lock', 'firmware/rust/rust-toolchain.toml', 'firmware/rust/.cargo/config.toml') }}
+
+      - name: Install tools
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-venv libclang-dev libudev-dev libusb-1.0-0
+          command -v ldproxy || cargo install ldproxy --version 0.3.5 --locked
+          curl -fsSLO https://github.com/esp-rs/espflash/releases/download/v4.7.0/espflash-x86_64-unknown-linux-gnu.zip
+          echo "8ab3bafeb212ccb1d7a9c422936b9bc86f8b00fe2731053ed8ab875c8d2f0c4d  espflash-x86_64-unknown-linux-gnu.zip" | sha256sum -c
+          sudo unzip -o espflash-x86_64-unknown-linux-gnu.zip -d /usr/local/bin
+          sudo chmod +x /usr/local/bin/espflash
+
+      - name: Install Rust
+        run: rustup toolchain install
+
+      - run: cargo fmt --check
+      - run: cargo test --locked --lib --target x86_64-unknown-linux-gnu
+
+      # Anyone can download the artifact and read the password in it, so never put a real one here.
+      - name: Build with the public test password
+        run: |
+          echo "WIFI_PASSWORD=sonar-ci-test" > .env
+          cargo build --locked --release
+
+      # One file for address 0x0, with the same layout as `cargo run`.
+      - name: Pack for flashing
+        run: espflash save-image --chip esp32c3 --merge --skip-padding target/riscv32imc-esp-espidf/release/sonar-firmware sonar-firmware.bin
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sonar-firmware-${{ github.sha }}
+          path: firmware/rust/sonar-firmware.bin
+          if-no-files-found: error
+          retention-days: 30
