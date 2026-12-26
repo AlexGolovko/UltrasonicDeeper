@@ -58,7 +58,7 @@ flowchart LR
 | `latitude`, `longitude` | only 0.5: the float's own GPS position; left out without a fix |
 | `echo` | only 0.5: the echo strength over 50 m, one byte per 36 µs, Base64; left out with `500` |
 
-The app does not use `404`, `500`, the position or the echo yet.
+Full description for 0.5 (AsyncAPI), with `/logs`: [`docs/sonar-api.yaml`](docs/sonar-api.yaml). The app does not use `404`, `500`, the position or the echo yet.
 
 The float is a dumb sensor that only **pushes**. The phone does GPS, storage, maps and UI.
 
@@ -313,6 +313,8 @@ Set by the owner in Dec 2026. Every new feature should say which of these goals 
 ```
 UltrasonicDeeper/
 ├── README.md                 this page
+├── docs/
+│   └── sonar-api.yaml        float → app contract (AsyncAPI)
 ├── firmware/
 │   ├── tasks.md              firmware work that the hardware needs
 │   ├── rust/                 float firmware for hardcore-sonar 0.5 (ESP32-C3)

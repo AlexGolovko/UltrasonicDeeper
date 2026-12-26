@@ -1,0 +1,136 @@
+# The contract between the float and the phone. Written by hand.
+# Source in the firmware: firmware/rust/src/reading.rs and firmware/rust/src/server.rs.
+asyncapi: 3.1.0
+
+info:
+  title: Sonar float
+  version: 0.5.0
+  description: |
+    The float (hardcore-sonar 0.5) opens the Wi-Fi access point `sonar` and pushes its readings
+    over a websocket. It ignores everything a client sends.
+
+    The 0.4 firmware (MicroPython) has the same server and `/sonar`, with these differences:
+    it sends only `status`, `depth`, `battery` and `temperature`, it uses `status` `300` for
+    "no echo or out of range" in place of `404` and `500`, and it has no `/logs`.
+
+defaultContentType: application/json
+
+servers:
+  float:
+    host: 192.168.4.1:5000
+    protocol: ws
+    description: Reachable only from the Wi-Fi `sonar` (WPA2, with a password).
+
+channels:
+  sonar:
+    address: /sonar
+    description: |
+      Readings for the app. Up to 3 clients at once. A client that needs more than 500 ms to
+      accept a message is disconnected.
+    messages:
+      reading:
+        $ref: '#/components/messages/reading'
+  logs:
+    address: /logs
+    description: |
+      The firmware log, for debugging. One client at a time: a new one replaces the old one.
+    messages:
+      logLines:
+        $ref: '#/components/messages/logLines'
+
+operations:
+  sendReading:
+    action: send
+    summary: The float sends one reading about every 200 ms.
+    channel:
+      $ref: '#/channels/sonar'
+  sendLogLines:
+    action: send
+    summary: The float sends the stored log lines first, then new ones as they appear.
+    channel:
+      $ref: '#/channels/logs'
+
+components:
+  messages:
+    reading:
+      summary: One reading, as a JSON text frame.
+      payload:
+        $ref: '#/components/schemas/reading'
+      examples:
+        - name: validDepth
+          summary: Valid depth, with a GPS fix. The echo is shortened.
+          payload:
+            status: '200'
+            depth: '3.42'
+            battery: '3.95'
+            temperature: '14.5'
+            latitude: '50.450123'
+            longitude: '-30.500000'
+            echo: AAEC
+        - name: noEcho
+          summary: No echo, no GPS fix. The echo data is shortened.
+          payload:
+            status: '404'
+            depth: '-1'
+            battery: '3.95'
+            temperature: '14.5'
+            echo: AAEC
+        - name: brokenSonar
+          summary: The sonar is broken and the temperature sensor is missing.
+          payload:
+            status: '500'
+            depth: '-1'
+            battery: '3.95'
+            temperature: '-273'
+    logLines:
+      summary: One or more log lines, as a text frame.
+      contentType: text/plain
+      payload:
+        type: string
+
+  schemas:
+    reading:
+      type: object
+      description: Every value is a string, numbers too. Ignore fields you do not know.
+      required: [status, depth, battery, temperature]
+      properties:
+        status:
+          type: string
+          enum: ['200', '404', '500']
+          description: |
+            Same meaning as the HTTP codes:
+            - `200`: valid depth
+            - `404`: the sonar works, but heard no echo
+            - `500`: the sonar is broken
+        depth:
+          type: string
+          pattern: '^(-1|\d+\.\d{2})$'
+          description: Metres. `-1` with status `404` and `500`.
+        battery:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+          description: |
+            Volts, measured once a minute. With USB plugged in it is the USB voltage, about 5 V.
+            `0.00` means that it could not be measured yet.
+        temperature:
+          type: string
+          pattern: '^-?\d+(\.\d+)?$'
+          description: Water temperature in °C. `-273` means that the sensor is missing.
+        latitude:
+          type: string
+          pattern: '^-?\d{1,2}\.\d{6}$'
+          description: Degrees, north is positive. Left out without a GPS fix.
+        longitude:
+          type: string
+          pattern: '^-?\d{1,3}\.\d{6}$'
+          description: Degrees, east is positive. Left out without a GPS fix.
+        echo:
+          type: string
+          contentEncoding: base64
+          pattern: '^[A-Za-z0-9+/]+={0,2}$'
+          description: |
+            Echo strength over time, for drawing. Left out with status `500`.
+
+            Base64 of 1872 bytes (2496 characters). Each byte is the strength from 0 to 255 in
+            36 µs, about 2.7 cm of depth. Byte 0 is the start of the burst, the last byte is
+            about 50 m. The length is always the same, whatever the depth.

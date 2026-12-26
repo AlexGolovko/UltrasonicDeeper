@@ -16,7 +16,7 @@ Every file in this repo is either **tracked** or **gitignored**. `git status` mu
 ## Project orientation
 
 - `README.md` is the single knowledge base (hardware, firmware, app, cloud, decisions, open questions). Read it first, and update it when something changes.
-- Layout: `firmware/` (MicroPython on XIAO ESP32-C3; `pga460/` experiments), `mobile/` (Android; iOS not started), `cloud/` (trip-service, web, tile-service stub), `hardware/` (`hardware-spec.md`, pcb Gerbers + `hardcore-sonar-0.4` EasyEDA export, enclosure CAD).
+- Layout: `firmware/` (MicroPython on XIAO ESP32-C3; `pga460/` experiments), `mobile/` (Android; iOS not started), `cloud/` (trip-service, web, tile-service stub), `docs/` (`sonar-api.yaml`, the float → phone contract), `hardware/` (`hardware-spec.md`, pcb Gerbers + `hardcore-sonar-0.4` EasyEDA export, enclosure CAD).
 - Work locally. Don't push, open PRs or change external accounts (EasyEDA, Firebase, Autodesk, SonarCloud) unless asked. Every push to any branch triggers CI (`.github/workflows/UltrasonicSonar.yaml`), which distributes a signed APK to Firebase.
 
 ## Design philosophy
@@ -45,15 +45,6 @@ Float → phone contract: Wi-Fi AP `sonar`, websocket `ws://192.168.4.1:5000/son
 {"status": "200", "depth": "3.42", "battery": "3.95", "temperature": "14.5"}
 ```
 
-All values are strings. `temperature` `-273` = sensor missing.
+All values are strings. The full contract for 0.5 (status codes, special values, GPS, `echo`, `/logs`) is [`docs/sonar-api.yaml`](docs/sonar-api.yaml), in AsyncAPI, written by hand. 0.4 differs: it sends only these four fields, and `300` for no echo or out of range. The app does not use the new codes and fields of 0.5 yet.
 
-| `status` | 0.4 (MicroPython) | 0.5 (Rust) |
-|---|---|---|
-| `200` | valid depth | valid depth |
-| `300` | no echo or out of range | not used |
-| `404` | not used | sonar works, no echo (`depth` `-1`) |
-| `500` | not used | sonar is broken (`depth` `-1`) |
-
-0.5 also sends `latitude` and `longitude` (left out without a GPS fix) and `echo` (Base64, left out with `500`). The app does not use the new codes and fields yet.
-
-This contract is shared by three places: firmware (`firmware/micropython/microdot_async_runner.py`, `firmware/rust/src/reading.rs`), Android (`model/SonarData.kt`, `service/WebsocketService.kt`) and cloud (`SonarData` / `SonarDataDto` in trip-service). Change all of them together.
+This contract is shared by three places: firmware (`firmware/micropython/microdot_async_runner.py`, `firmware/rust/src/reading.rs`), Android (`model/SonarData.kt`, `service/WebsocketService.kt`) and cloud (`SonarData` / `SonarDataDto` in trip-service). Change all of them together, and the spec with them.
